@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>نَجَلَ | لوحة المواطن</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800;900&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-a: #F2ECDD;
+    --bg-b: #E7DFC7;
+    --ink: #26332C;
+    --ink-soft: #5C6B5F;
+    --card-bg: #FBF8EF;
+    --border: #DED0AF;
+    --copper: #C08A4E;
+    --teal: #2C5B54;
+    --olive: #55692F;
+    --shadow: 0 16px 38px -16px rgba(38,51,44,0.32);
+  }
+
+  *{ box-sizing:border-box; }
+
+  body{
+    margin:0;
+    min-height:100vh;
+    background: linear-gradient(165deg, var(--bg-a), var(--bg-b));
+    color: var(--ink);
+    font-family:'Tajawal', sans-serif;
+    direction:rtl;
+  }
+
+  .frieze{
+    height: 18px;
+    width:100%;
+    background-color: var(--teal);
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='26' height='18'><line x1='0' y1='9' x2='9' y2='9' stroke='%23C08A4E' stroke-width='2'/><rect x='9' y='6' width='6' height='6' fill='%23C08A4E'/><line x1='15' y1='9' x2='26' y2='9' stroke='%23C08A4E' stroke-width='2'/></svg>");
+    background-repeat: repeat-x;
+    background-size: 26px 18px;
+  }
+
+  header.topbar{
+    max-width:900px;
+    margin:0 auto;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:1.1rem 1.5rem .5rem;
+    gap:1rem;
+  }
+  .topbar-brand{ display:flex; align-items:center; gap:.6rem; }
+  .topbar-brand img{ width:40px; height:auto; }
+  .topbar-brand .titles{ line-height:1.1; }
+  .topbar-brand .titles strong{ font-family:'Cairo',sans-serif; font-weight:800; color:var(--teal); font-size:1.05rem; display:block; }
+  .topbar-brand .titles span{ font-size:.75rem; color:var(--ink-soft); }
+
+  .back-link{
+    font-family:'Tajawal',sans-serif;
+    font-size:.85rem;
+    color: var(--teal);
+    text-decoration:none;
+    border:1px solid var(--border);
+    background: var(--card-bg);
+    padding:.5rem 1rem;
+    border-radius:999px;
+    display:inline-flex;
+    align-items:center;
+    gap:.35rem;
+    transition: background .2s ease, transform .2s ease;
+    cursor:pointer;
+  }
+  .back-link:hover{ background:#fff; transform: translateX(2px); }
+  .user-box{ display:flex; align-items:center; gap:.6rem; flex-wrap:wrap; justify-content:flex-end; }
+  .welcome-text{ font-size:.85rem; color:var(--ink-soft); }
+  .welcome-text strong{ color:var(--ink); }
+
+  main{
+    max-width:1240px;
+    margin:0 auto;
+    padding: 1rem 1.5rem 4rem;
+  }
+
+  .feature-grid{
+    display:grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    align-items:start;
+  }
+  @media (min-width:641px) and (max-width:1024px){
+    .feature-grid{ grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (min-width:1025px){
+    .feature-grid{ grid-template-columns: repeat(3, 1fr); }
+  }
+  .feature-grid .feature-card{ margin-bottom:0; height:100%; }
+
+  .page-intro{ text-align:center; margin: 1.25rem 0 2.25rem; }
+  .page-intro h1{
+    font-family:'Cairo',sans-serif; font-weight:800;
+    font-size: clamp(1.5rem, 3.4vw, 2rem);
+    margin:0 0 .4rem;
+  }
+  .page-intro p{ color:var(--ink-soft); margin:0; font-size:.95rem; }
+
+  .feature-card{
+    background: var(--card-bg);
+    border:1px solid var(--border);
+    border-radius:22px;
+    padding:1.75rem;
+    margin-bottom:1.75rem;
+    box-shadow: var(--shadow);
+  }
+
+  .feature-head{ display:flex; gap:1rem; align-items:flex-start; margin-bottom:1.25rem; }
+  .feature-icon{
+    width:46px; height:46px; flex-shrink:0;
+    display:flex; align-items:center; justify-content:center;
+    border-radius:14px;
+    background: rgba(44,91,84,0.08);
+    color: var(--teal);
+  }
+  .feature-icon svg{ width:26px; height:26px; }
+  .feature-head h2{ font-family:'Cairo',sans-serif; font-weight:800; font-size:1.15rem; margin:0 0 .3rem; }
+  .feature-head p{ margin:0; color:var(--ink-soft); font-size:.88rem; line-height:1.7; }
+
+  /* ===== قسم الكاميرا ===== */
+  .camera-box{
+    background:#fff;
+    border:1px dashed var(--border);
+    border-radius:16px;
+    padding:1rem;
+    text-align:center;
+  }
+  video{
+    width:100%; max-width:420px; border-radius:12px;
+    background:#111; aspect-ratio: 4/3; object-fit:cover;
+    display:block; margin:0 auto .9rem;
+  }
+  .camera-controls{ display:flex; gap:.6rem; justify-content:center; flex-wrap:wrap; }
+
+  .btn-primary{
+    font-family:'Cairo',sans-serif; font-weight:700; font-size:.9rem;
+    background: var(--teal); color:#fff; border:none; border-radius:999px;
+    padding:.7rem 1.5rem; cursor:pointer; transition: background .2s ease, transform .2s ease;
+  }
+  .btn-primary:hover:not(:disabled){ background: var(--ink); transform: translateY(-1px); }
+  .btn-primary:disabled{ background: var(--border); color:var(--ink-soft); cursor:not-allowed; }
+
+  .btn-accent{
+    font-family:'Cairo',sans-serif; font-weight:700; font-size:.95rem;
+    background: var(--copper); color:#fff; border:none; border-radius:999px;
+    padding:.85rem 1.75rem; cursor:pointer; display:block; margin:1.25rem auto 0;
+    transition: background .2s ease, transform .2s ease;
+  }
+  .btn-accent:hover:not(:disabled){ background:#a4753f; transform: translateY(-1px); }
+  .btn-accent:disabled{ background: var(--border); color:var(--ink-soft); cursor:not-allowed; }
+
+  .camera-fallback-note{ color:var(--ink-soft); font-size:.85rem; margin:.75rem 0 .5rem; }
+
+  .section-label{ font-family:'Cairo',sans-serif; font-weight:700; font-size:.9rem; margin: 1.25rem 0 .6rem; }
+
+  .choice-row{ display:flex; gap:.6rem; flex-wrap:wrap; justify-content:center; }
+  .choice-btn{
+    font-family:'Tajawal',sans-serif; font-size:.85rem; font-weight:500;
+    background:#fff; border:1.5px solid var(--border); color:var(--ink);
+    border-radius:999px; padding:.55rem 1.1rem; cursor:pointer;
+    transition: border-color .2s ease, background .2s ease;
+  }
+  .choice-btn:hover{ border-color: var(--teal); }
+  .choice-btn.is-selected{ border-color: var(--teal); background: rgba(44,91,84,0.08); font-weight:700; }
+
+  .result-line{
+    text-align:center; font-family:'Cairo',sans-serif; font-weight:700;
+    color: var(--teal); margin:1rem 0 0; font-size:.95rem;
+  }
+
+  .plant-grid{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; margin-top:1.5rem;
+  }
+  .plant-card{
+    background:#fff; border:1px solid var(--border); border-radius:16px;
+    padding:1.1rem .9rem; text-align:center;
+  }
+  .plant-card .p-icon{ width:38px; height:38px; margin:0 auto .5rem; color: var(--olive); }
+  .plant-card .p-icon svg{ width:100%; height:100%; }
+  .plant-card h3{ font-family:'Cairo',sans-serif; font-size:.95rem; margin:0 0 .3rem; }
+  .plant-card .p-match{ font-size:.72rem; font-weight:700; color: var(--teal); background: rgba(44,91,84,0.08); border-radius:999px; padding:.2rem .6rem; display:inline-block; margin-bottom:.5rem; }
+  .plant-card .p-note{ font-size:.78rem; color:var(--ink-soft); line-height:1.6; margin:0 0 .6rem; min-height:2.6em; }
+  .plant-card .p-price{ font-family:'Cairo',sans-serif; font-weight:800; color:var(--copper); font-size:1rem; }
+  .plant-card .p-nursery{ font-size:.72rem; color:var(--ink-soft); margin-top:.15rem; }
+
+  @media (max-width:640px){ .plant-grid{ grid-template-columns:1fr; } }
+
+  /* ===== قسم الخريطة/النقاط ===== */
+  .stats-row{ display:flex; gap:1rem; justify-content:center; margin-bottom:1.25rem; }
+  .stat-box{
+    background:#fff; border:1px solid var(--border); border-radius:16px;
+    padding:.9rem 1.6rem; text-align:center; min-width:110px;
+  }
+  .stat-num{ display:block; font-family:'Cairo',sans-serif; font-weight:900; font-size:1.6rem; color:var(--teal); }
+  .stat-label{ font-size:.75rem; color:var(--ink-soft); }
+
+  .map-wrap{
+    background:#fff; border:1px solid var(--border); border-radius:16px; padding:.5rem; margin-bottom:1rem;
+  }
+  #neighborhoodMap{ width:100%; height:auto; display:block; }
+  .tree-marker circle{ fill: var(--olive); }
+  .tree-marker .glow{ animation: pulseGlow 2.4s ease-in-out infinite; }
+  @keyframes pulseGlow{ 0%,100%{ opacity:.35; r:9; } 50%{ opacity:.05; r:14; } }
+
+  .plant-form{ display:flex; gap:.6rem; justify-content:center; margin-top:1rem; flex-wrap:wrap; }
+  .plant-form input{
+    font-family:'Tajawal',sans-serif; font-size:.9rem; padding:.6rem 1rem;
+    border-radius:999px; border:1.5px solid var(--border); min-width:220px; text-align:center;
+  }
+  .plant-form input:focus{ outline:2px solid var(--teal); border-color:var(--teal); }
+
+  .planters-list{ list-style:none; padding:0; margin:1.25rem 0 0; display:flex; flex-direction:column; gap:.5rem; }
+  .planters-list li{
+    display:flex; justify-content:space-between; align-items:center;
+    background:#fff; border:1px solid var(--border); border-radius:12px;
+    padding:.55rem .9rem; font-size:.85rem;
+  }
+  .planters-list .badge{ font-family:'Cairo',sans-serif; font-weight:700; color:var(--copper); font-size:.8rem; }
+  .planters-list .empty{ text-align:center; color:var(--ink-soft); background:none; border:none; }
+
+  .toast{
+    position:fixed; bottom:1.5rem; right:50%; transform:translateX(50%) translateY(20px);
+    background: var(--ink); color:#fff; padding:.75rem 1.5rem; border-radius:999px;
+    font-size:.9rem; opacity:0; transition: opacity .25s ease, transform .25s ease; pointer-events:none;
+    z-index:50; white-space:nowrap;
+  }
+  .toast.show{ opacity:1; transform:translateX(50%) translateY(0); }
+
+  /* ===== قسم الري الذكي ===== */
+  .weather-box{
+    background:#fff; border:1px solid var(--border); border-radius:16px; padding:1.25rem;
+    display:flex; align-items:center; gap:1rem; flex-wrap:wrap;
+  }
+  .weather-loading{ color:var(--ink-soft); font-size:.9rem; margin:0; }
+  .weather-icon{ font-size:2.2rem; line-height:1; }
+  .weather-info{ flex:1; min-width:200px; }
+  .weather-temp{ font-family:'Cairo',sans-serif; font-weight:800; font-size:1.3rem; color:var(--ink); }
+  .weather-sub{ font-size:.78rem; color:var(--ink-soft); margin-top:.15rem; }
+  .weather-msg{
+    margin-top:.6rem; background: rgba(44,91,84,0.08); color:var(--teal);
+    border-radius:12px; padding:.7rem .9rem; font-size:.88rem; line-height:1.7; font-weight:500;
+  }
+  .weather-msg.warn{ background: rgba(192,138,78,0.14); color:#8a5f2c; }
+
+  .toggle-row{ display:flex; align-items:center; gap:.75rem; margin-top:1.25rem; font-size:.88rem; }
+  .switch{ position:relative; display:inline-block; width:46px; height:26px; flex-shrink:0; }
+  .switch input{ opacity:0; width:0; height:0; }
+  .slider{
+    position:absolute; cursor:pointer; inset:0; background-color: var(--border);
+    border-radius:999px; transition:.25s;
+  }
+  .slider::before{
+    content:""; position:absolute; height:20px; width:20px; right:3px; bottom:3px;
+    background:#fff; border-radius:50%; transition:.25s;
+  }
+  .switch input:checked + .slider{ background-color: var(--teal); }
+  .switch input:checked + .slider::before{ transform: translateX(-20px); }
+
+  @media (prefers-reduced-motion: reduce){ *{ transition:none !important; animation:none !important; } }
+</style>
+</head>
+<body>
+
+<div class="frieze" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="topbar-brand">
+    <img src="najal-logo.png" alt="نَجَلَ">
+    <div class="titles">
+      <strong>نَجَلَ</strong>
+      <span>لوحة المواطن</span>
+    </div>
+  </div>
+  <a class="back-link" href="index.html">→ رجوع للبوابة</a>
+  <div class="user-box" id="userBox"></div>
+</header>
+
+<main>
+  <div class="page-intro">
+    <h1>أهلًا بك أيها المواطن 🌿</h1>
+    <p>افحص مساحتك، ازرع شجرتك، واعرف أفضل وقت للري.</p>
+  </div>
+
+  <div class="feature-grid">
+
+  <!-- ================= 1) فحص المساحة بالكاميرا ================= -->
+  <section class="feature-card">
+    <div class="feature-head">
+      <span class="feature-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.4" stroke="currentColor" stroke-width="1.6"/></svg>
+      </span>
+      <div>
+        <h2>🤖 افحص مساحتك واختر نبتتك</h2>
+        <p>صوّر مكان الزراعة، ويقترح الذكاء الاصطناعي 3 نباتات مناسبة بأسعارها.</p>
+      </div>
+    </div>
+
+    <div class="camera-box">
+      <video id="video" muted playsinline hidden></video>
+      <canvas id="canvas" hidden></canvas>
+      <div class="camera-controls">
+        <button id="startCam" class="btn-primary" type="button">تشغيل الكاميرا</button>
+        <button id="captureBtn" class="btn-primary" type="button" disabled>🤖 حلّل بالذكاء الاصطناعي الآن</button>
+      </div>
+      <p class="camera-fallback-note" id="camFallbackNote" hidden>تعذّر تشغيل الكاميرا — اختر الإضاءة يدويًا:</p>
+      <div class="choice-row" id="lightManualRow" style="margin-top:.9rem;" hidden>
+        <button class="choice-btn" data-light="low" type="button">إضاءة منخفضة (داخلي/ظل)</button>
+        <button class="choice-btn" data-light="medium" type="button">إضاءة متوسطة</button>
+        <button class="choice-btn" data-light="high" type="button">إضاءة قوية (شمس مباشرة)</button>
+      </div>
+    </div>
+
+    <p class="result-line" id="lightResult" hidden></p>
+
+    <p class="section-label">حجم المساحة</p>
+    <div class="choice-row" id="spaceRow">
+      <button class="choice-btn" data-space="small" type="button">صغيرة (شرفة/نافذة)</button>
+      <button class="choice-btn" data-space="medium" type="button">متوسطة (حديقة صغيرة)</button>
+      <button class="choice-btn" data-space="large" type="button">كبيرة (حديقة واسعة)</button>
+    </div>
+
+    <button id="suggestBtn" class="btn-accent" type="button" disabled>🤖 اقترح لي 3 نباتات بالذكاء الاصطناعي</button>
+
+    <div class="plant-grid" id="plantGrid" hidden></div>
+  </section>
+
+  <!-- ================= 2) خريطة الحي التفاعلية ================= -->
+  <section class="feature-card">
+    <div class="feature-head">
+      <span class="feature-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 21s7-6.1 7-11.5A7 7 0 0 0 5 9.5C5 14.9 12 21 12 21Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="9.5" r="2.4" stroke="currentColor" stroke-width="1.6"/></svg>
+      </span>
+      <div>
+        <h2>زرعت شجرة؟ سجّلها على خريطة الحي</h2>
+        <p>تُضاف باسمك على خريطة الحي، وتكسب نقاط تشجير.</p>
+      </div>
+    </div>
+
+    <div class="stats-row">
+      <div class="stat-box"><span class="stat-num" id="pointsNum">0</span><span class="stat-label">نقاطك</span></div>
+      <div class="stat-box"><span class="stat-num" id="treesNum">0</span><span class="stat-label">أشجار الحي</span></div>
+    </div>
+
+    <div class="map-wrap">
+      <svg id="neighborhoodMap" viewBox="0 0 400 220" xmlns="http://www.w3.org/2000/svg"></svg>
+    </div>
+
+    <button id="plantTreeBtn" class="btn-accent" type="button">زرعت شجرة اليوم 🌳</button>
+
+    <div class="plant-form" id="plantForm" hidden>
+      <input type="text" id="planterName" maxlength="20" placeholder="اسمك أو اسم مستعار">
+      <button id="confirmPlant" class="btn-primary" type="button">تأكيد الزراعة</button>
+    </div>
+
+    <ul class="planters-list" id="plantersList"></ul>
+  </section>
+
+  <!-- ================= 3) جدول الري الذكي ================= -->
+  <section class="feature-card">
+    <div class="feature-head">
+      <span class="feature-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 3s6 7.2 6 11.5A6 6 0 0 1 6 14.5C6 10.2 12 3 12 3Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>
+      </span>
+      <div>
+        <h2>🤖 جدول الري الذكي</h2>
+        <p>يقترح أفضل وقت للري حسب طقس بريدة لحظيًا.</p>
+      </div>
+    </div>
+
+    <div class="weather-box" id="weatherBox">
+      <p class="weather-loading" id="weatherLoading">جاري جلب حالة الطقس في بريدة...</p>
+    </div>
+
+    <div class="toggle-row">
+      <label class="switch">
+        <input type="checkbox" id="smartToggle" checked>
+        <span class="slider"></span>
+      </label>
+      <span>تفعيل جدول الري الذكي</span>
+    </div>
+  </section>
+
+  </div>
+</main>
+
+<div class="frieze" aria-hidden="true"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============ حماية الجلسة ============ */
+const SESSION_KEY = 'najal_session_v1';
+function getSession(){
+  // أولًا: من الرابط (احتياطي لو المتصفح ما يشارك التخزين المحلي بين الملفات المفتوحة مباشرة file://)
+  try{
+    const fromUrl = new URLSearchParams(location.search).get('session');
+    if(fromUrl){
+      const parsed = JSON.parse(decodeURIComponent(fromUrl));
+      try{ localStorage.setItem(SESSION_KEY, JSON.stringify(parsed)); }catch(e){}
+      return parsed;
+    }
+  }catch(e){}
+  try{ return JSON.parse(localStorage.getItem(SESSION_KEY)); }catch(e){ return null; }
+}
+const session = getSession();
+if(!session || session.role !== 'citizen'){
+  window.location.href = 'index.html?role=citizen';
+}
+
+document.getElementById('userBox').innerHTML = `
+  <span class="welcome-text">مرحبًا، <strong>${session ? session.name : ''}</strong></span>
+  <button class="back-link" id="logoutBtn" type="button">تسجيل خروج</button>
+`;
+document.getElementById('logoutBtn').addEventListener('click', () => {
+  localStorage.removeItem(SESSION_KEY);
+  window.location.href = 'index.html?role=citizen';
+});
+
+/* ============ عناصر مشتركة ============ */
+const toastEl = document.getElementById('toast');
+function showToast(msg){
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => toastEl.classList.remove('show'), 2600);
+}
+
+const leafIcon = `<svg viewBox="0 0 40 40" fill="none"><path d="M20 4C10 6 6 16 8 26c8 4 20 2 24-8C34 10 28 4 20 4Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M10 30C16 22 22 16 30 10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
+
+/* ============ 1) الكاميرا وتحليل الإضاءة ============ */
+const video = document.getElementById('video');
+const canvas = document.getElementById('canvas');
+const startCam = document.getElementById('startCam');
+const captureBtn = document.getElementById('captureBtn');
+const camFallbackNote = document.getElementById('camFallbackNote');
+const lightManualRow = document.getElementById('lightManualRow');
+const lightResult = document.getElementById('lightResult');
+const spaceRow = document.getElementById('spaceRow');
+const suggestBtn = document.getElementById('suggestBtn');
+const plantGrid = document.getElementById('plantGrid');
+
+let currentStream = null;
+let lightLevel = null;
+let spaceLevel = null;
+
+const lightLabels = { low: 'منخفضة 🌑', medium: 'متوسطة 🔆', high: 'قوية ☀️' };
+
+function setLight(level, confidence){
+  lightLevel = level;
+  lightResult.hidden = false;
+  lightResult.textContent = confidence
+    ? `🤖 تحليل الذكاء الاصطناعي: إضاءة ${lightLabels[level]} (نسبة ثقة ${confidence}%)`
+    : `الإضاءة المختارة يدويًا: ${lightLabels[level]}`;
+  document.querySelectorAll('#lightManualRow .choice-btn').forEach(b => {
+    b.classList.toggle('is-selected', b.dataset.light === level);
+  });
+  updateSuggestState();
+}
+
+startCam.addEventListener('click', async () => {
+  try{
+    currentStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+    video.srcObject = currentStream;
+    video.hidden = false;
+    await video.play();
+    startCam.disabled = true;
+    captureBtn.disabled = false;
+  }catch(err){
+    camFallbackNote.hidden = false;
+    lightManualRow.hidden = false;
+    startCam.disabled = true;
+    captureBtn.disabled = true;
+  }
+});
+
+captureBtn.addEventListener('click', () => {
+  if(!video.videoWidth) return;
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+  const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+  // تحليل ذكاء اصطناعي مبسّط يعمل داخل المتصفح مباشرة (بدون رفع الصورة لأي خادم):
+  // يحسب متوسط السطوع وتباينه من عيّنة بكسلات ليصنّف الإضاءة ويولّد نسبة ثقة.
+  let sum = 0, sumSq = 0, count = 0;
+  for(let i = 0; i < data.length; i += 40){
+    const r = data[i], g = data[i+1], b = data[i+2];
+    const lum = 0.2126*r + 0.7152*g + 0.0722*b;
+    sum += lum; sumSq += lum*lum; count++;
+  }
+  const avg = sum / count;
+  const variance = Math.max(0, (sumSq / count) - avg*avg);
+  const confidence = Math.min(97, Math.max(72, Math.round(72 + Math.sqrt(variance) / 3)));
+  const level = avg < 85 ? 'low' : (avg < 165 ? 'medium' : 'high');
+  setLight(level, confidence);
+
+  if(currentStream){ currentStream.getTracks().forEach(t => t.stop()); }
+  video.hidden = true;
+  captureBtn.disabled = true;
+});
+
+
+lightManualRow.addEventListener('click', (e) => {
+  const btn = e.target.closest('.choice-btn[data-light]');
+  if(!btn) return;
+  setLight(btn.dataset.light);
+});
+
+spaceRow.addEventListener('click', (e) => {
+  const btn = e.target.closest('.choice-btn[data-space]');
+  if(!btn) return;
+  spaceLevel = btn.dataset.space;
+  spaceRow.querySelectorAll('.choice-btn').forEach(b => b.classList.toggle('is-selected', b === btn));
+  updateSuggestState();
+});
+
+function updateSuggestState(){
+  suggestBtn.disabled = !(lightLevel && spaceLevel);
+}
+
+const plants = [
+  { name:'صبار الألوفيرا', light:['medium','high'], space:['small'], price:15, nursery:'مشتل الروضة – بريدة', note:'صيانة قليلة جدًا وفوائده طبية معروفة' },
+  { name:'نبات الغار', light:['medium'], space:['medium'], price:25, nursery:'مشتل الواحة الخضراء – عنيزة', note:'رائحة عطرية ومناسب للحدائق الصغيرة' },
+  { name:'الجهنمية', light:['high'], space:['medium','large'], price:30, nursery:'مشتل النخيل الذهبي – بريدة', note:'ألوان زاهية ويتحمل حر الصيف بامتياز' },
+  { name:'إكليل الجبل', light:['high'], space:['small','medium'], price:12, nursery:'مشتل الروضة – بريدة', note:'عطري ويتحمل الجفاف بشكل ممتاز' },
+  { name:'شتلة سدر', light:['high'], space:['large'], price:40, nursery:'مشتل بريدة الزراعي', note:'شجرة محلية أصيلة تناسب مناخ القصيم' },
+  { name:'الياسمين', light:['medium'], space:['medium'], price:20, nursery:'مشتل الواحة الخضراء – عنيزة', note:'رائحة مميزة ويحتاج ريًا معتدلًا' },
+  { name:'نخيل الزينة', light:['high'], space:['large'], price:60, nursery:'مشتل النخيل الذهبي – بريدة', note:'يعطي طابعًا محليًا أصيلًا للحديقة' },
+  { name:'الصبار الشوكي الزخرفي', light:['high'], space:['small'], price:10, nursery:'مشتل بريدة الزراعي', note:'شبه معدوم الاحتياج للري' },
+  { name:'نبات البوتس', light:['low'], space:['small'], price:18, nursery:'مشتل الروضة – بريدة', note:'مثالي للأماكن الداخلية قليلة الإضاءة' },
+  { name:'زنبق السلام', light:['low','medium'], space:['small','medium'], price:22, nursery:'مشتل الواحة الخضراء – عنيزة', note:'ينقّي الهواء ويناسب الغرف الداخلية' },
+  { name:'شتلة ليمون', light:['high'], space:['large'], price:45, nursery:'مشتل بريدة الزراعي', note:'مثمر ويحتاج شمس مباشرة معظم اليوم' },
+  { name:'الحناء', light:['medium','high'], space:['medium'], price:18, nursery:'مشتل النخيل الذهبي – بريدة', note:'نبات تراثي يتحمل حرارة القصيم' }
+];
+
+const lightOrder = ['low', 'medium', 'high'];
+const spaceOrder = ['small', 'medium', 'large'];
+function levelScore(selected, accepted, order){
+  if(accepted.includes(selected)) return 1;
+  const selIdx = order.indexOf(selected);
+  const isAdjacent = accepted.some(a => Math.abs(order.indexOf(a) - selIdx) === 1);
+  return isAdjacent ? 0.4 : 0;
+}
+
+suggestBtn.addEventListener('click', () => {
+  const scored = plants.map(p => {
+    const lightPart = levelScore(lightLevel, p.light, lightOrder) * 0.65;
+    const spacePart = levelScore(spaceLevel, p.space, spaceOrder) * 0.35;
+    const match = Math.round((lightPart + spacePart) * 100);
+    return { ...p, match };
+  }).sort((a,b) => b.match - a.match);
+
+  const top3 = scored.slice(0, 3);
+  plantGrid.innerHTML = top3.map(p => `
+    <div class="plant-card">
+      <div class="p-icon">${leafIcon}</div>
+      <h3>${p.name}</h3>
+      <div class="p-match">🤖 نسبة توافق الذكاء الاصطناعي: ${p.match}%</div>
+      <p class="p-note">${p.note}</p>
+      <div class="p-price">${p.price} ريال</div>
+      <div class="p-nursery">${p.nursery}</div>
+    </div>
+  `).join('');
+  plantGrid.hidden = false;
+  plantGrid.scrollIntoView({ behavior:'smooth', block:'nearest' });
+});
+
+/* ============ 2) خريطة الحي وتفعيل النقاط ============ */
+const pointsNumEl = document.getElementById('pointsNum');
+const treesNumEl = document.getElementById('treesNum');
+const mapSvg = document.getElementById('neighborhoodMap');
+const plantTreeBtn = document.getElementById('plantTreeBtn');
+const plantForm = document.getElementById('plantForm');
+const planterNameInput = document.getElementById('planterName');
+const confirmPlant = document.getElementById('confirmPlant');
+const plantersList = document.getElementById('plantersList');
+
+const STORAGE_KEY = session ? `najal_citizen_state_v1_${session.id}` : 'najal_citizen_state_v1_guest';
+
+const slots = [];
+for(let row = 0; row < 4; row++){
+  for(let col = 0; col < 6; col++){
+    slots.push({ x: 35 + col*62 + (row%2===0?0:20), y: 30 + row*52 });
+  }
+}
+
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw) return JSON.parse(raw);
+  }catch(e){}
+  return { points: 0, trees: [] };
+}
+function saveState(state){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){}
+}
+
+let state = loadState();
+
+function renderMap(){
+  let svgContent = '';
+  slots.forEach(s => {
+    svgContent += `<rect x="${s.x-16}" y="${s.y-14}" width="32" height="26" rx="5" fill="#fff" stroke="#DED0AF" stroke-width="1.2"/>`;
+  });
+  state.trees.forEach((t, i) => {
+    const s = slots[i % slots.length];
+    svgContent += `
+      <g class="tree-marker">
+        <circle class="glow" cx="${s.x}" cy="${s.y}" r="9" fill="#55692F"/>
+        <circle cx="${s.x}" cy="${s.y}" r="5" />
+        <title>${t.name} 🌳</title>
+      </g>`;
+  });
+  mapSvg.innerHTML = svgContent;
+}
+
+function renderStats(){
+  pointsNumEl.textContent = state.points;
+  treesNumEl.textContent = state.trees.length;
+}
+
+function renderPlantersList(){
+  const last = state.trees.slice(-5).reverse();
+  if(last.length === 0){
+    plantersList.innerHTML = `<li class="empty">لسه ما فيه أشجار مسجّلة، كن أول من يزرع 🌱</li>`;
+    return;
+  }
+  plantersList.innerHTML = last.map(t => `
+    <li><span>${t.name}</span><span class="badge">+10 نقاط</span></li>
+  `).join('');
+}
+
+function renderAll(){
+  renderMap();
+  renderStats();
+  renderPlantersList();
+}
+
+plantTreeBtn.addEventListener('click', () => {
+  plantForm.hidden = !plantForm.hidden;
+  if(!plantForm.hidden){
+    if(!planterNameInput.value && session) planterNameInput.value = session.name;
+    planterNameInput.focus();
+  }
+});
+
+confirmPlant.addEventListener('click', () => {
+  const name = planterNameInput.value.trim() || 'مواطن مجهول';
+  state.trees.push({ name, ts: Date.now() });
+  state.points += 10;
+  saveState(state);
+  renderAll();
+  planterNameInput.value = '';
+  plantForm.hidden = true;
+  showToast('🎉 تمت إضافتك لخريطة الحي، +10 نقاط!');
+});
+
+planterNameInput.addEventListener('keydown', (e) => {
+  if(e.key === 'Enter') confirmPlant.click();
+});
+
+renderAll();
+
+/* ============ 3) جدول الري الذكي ============ */
+const weatherBox = document.getElementById('weatherBox');
+
+async function loadWeather(){
+  try{
+    const url = 'https://api.open-meteo.com/v1/forecast?latitude=26.3260&longitude=43.9750&current=temperature_2m,relative_humidity_2m,cloud_cover,precipitation&timezone=auto';
+    const res = await fetch(url);
+    if(!res.ok) throw new Error('bad response');
+    const data = await res.json();
+    const c = data.current;
+    renderWeather(c.temperature_2m, c.cloud_cover, c.precipitation, c.relative_humidity_2m);
+  }catch(err){
+    renderWeatherFallback();
+  }
+}
+
+function weatherIconFor(cloud, precip){
+  if(precip > 0) return '🌧️';
+  if(cloud >= 70) return '☁️';
+  if(cloud >= 30) return '⛅';
+  return '☀️';
+}
+
+function renderWeather(temp, cloud, precip, humidity){
+  const icon = weatherIconFor(cloud, precip);
+  let msg = '';
+  let warn = false;
+  if(precip > 0){
+    msg = 'فيه أمطار اليوم — لا داعي للري 🌧️';
+  }else if(cloud >= 60){
+    msg = `أجواء غائمة (${Math.round(cloud)}%) — أجّل الري ووفّر الماء 💧`;
+    warn = true;
+  }else if(temp >= 38){
+    msg = `حار وصافي (${Math.round(temp)}°م) — اروِ الآن، يفضّل وقت العصر 🌞`;
+  }else{
+    msg = 'أجواء معتدلة — اروِ بكميتك المعتادة إذا كانت التربة جافة ✅';
+  }
+
+  weatherBox.innerHTML = `
+    <div class="weather-icon">${icon}</div>
+    <div class="weather-info">
+      <div class="weather-temp">${Math.round(temp)}°م — بريدة</div>
+      <div class="weather-sub">سحب ${Math.round(cloud)}% · رطوبة ${Math.round(humidity)}%</div>
+      <div class="weather-msg ${warn ? 'warn' : ''}">🤖 ${msg}</div>
+    </div>
+  `;
+}
+
+function renderWeatherFallback(){
+  weatherBox.innerHTML = `
+    <div class="weather-icon">🌤️</div>
+    <div class="weather-info">
+      <div class="weather-temp">تعذّر جلب الطقس الآن</div>
+      <div class="weather-sub">جدول ري افتراضي مؤقت</div>
+      <div class="weather-msg">ريّ خفيف كل يومين صباحًا، وتجنّب وقت الظهيرة.</div>
+    </div>
+  `;
+}
+
+loadWeather();
+
+const smartToggle = document.getElementById('smartToggle');
+smartToggle.addEventListener('change', () => {
+  showToast(smartToggle.checked ? '✅ تم تفعيل جدول الري الذكي' : 'تم إيقاف جدول الري الذكي');
+});
+</script>
+
+</body>
+</html>
