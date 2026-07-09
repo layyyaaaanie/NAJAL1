@@ -11,9 +11,8 @@ from firebase_client import (
 
 bp = Blueprint("index", __name__)
 
-ROLE_NAMES = {"citizen": "المواطن", "farmer": "مزارع", "municipality": "بلدية"}
+ROLE_NAMES = {"farmer": "مزارع", "municipality": "بلدية"}
 NEXT_PAGE_FOR = {
-    "citizen": "citizen.dashboard",
     "farmer": "farmer.dashboard",
     "municipality": "municipality.dashboard",
 }

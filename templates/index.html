@@ -17,7 +17,7 @@
   h2.section-title{ font-family:'Cairo', sans-serif; font-weight:800; font-size: clamp(1.4rem, 3vw, 1.8rem); margin: 0 0 .5rem; color: var(--ink); }
   .subtitle{ color: var(--ink-soft); max-width: 46ch; margin: 0 auto; line-height:1.8; font-size: .98rem; }
 
-  .role-group{ display:grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; margin: 2.5rem 0 2.25rem; }
+  .role-group{ display:grid; grid-template-columns: repeat(2, 1fr); gap: 1.25rem; margin: 2.5rem 0 2.25rem; max-width:560px; margin-inline:auto; }
   .role-card{
     --accent: var(--teal);
     position:relative; background: var(--card-bg); border: 2px solid var(--border); border-radius: 20px;
@@ -54,7 +54,6 @@
     .role-card{ animation: rise .5s ease both; }
     .role-card:nth-child(1){ animation-delay:.05s; }
     .role-card:nth-child(2){ animation-delay:.15s; }
-    .role-card:nth-child(3){ animation-delay:.25s; }
     @keyframes rise{ from{opacity:0; transform:translateY(16px);} to{opacity:1; transform:translateY(0);} }
   }
 
@@ -130,19 +129,7 @@
       <p class="subtitle">حدد الفئة التي تنطبق عليك للمتابعة</p>
 
       <div class="role-group" role="radiogroup" aria-label="اختر صفتك">
-        <button type="button" class="role-card" role="radio" aria-checked="false" tabindex="0" data-role="citizen" style="--accent:#C08A4E;">
-          <span class="role-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 12l5 5L20 6" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-          <span class="role-icon" aria-hidden="true">
-            <svg viewBox="0 0 64 64" fill="none">
-              <circle cx="32" cy="20" r="10" stroke="currentColor" stroke-width="3"/>
-              <path d="M14 54c2-14 12-20 18-20s16 6 18 20" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
-            </svg>
-          </span>
-          <span class="role-name">المواطن</span>
-          <span class="role-desc">لتقديم الطلبات ومتابعة معاملاتك الشخصية</span>
-        </button>
-
-        <button type="button" class="role-card" role="radio" aria-checked="false" tabindex="-1" data-role="farmer" style="--accent:#55692F;">
+        <button type="button" class="role-card" role="radio" aria-checked="false" tabindex="0" data-role="farmer" style="--accent:#55692F;">
           <span class="role-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 12l5 5L20 6" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
           <span class="role-icon" aria-hidden="true">
             <svg viewBox="0 0 64 64" fill="none" stroke-linecap="round">

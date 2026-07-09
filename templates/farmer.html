@@ -355,8 +355,6 @@ loadChatSessions();
 
 initCameraFeature({
   analyzeUrl: {{ url_for('farmer.diagnose_crop')|tojson }},
-  frameFormat: 'image',
-  autoCapture: true,
   onFallback: () => { manualRow.hidden = false; },
   onProgress: () => {
     captureProgress.hidden = false;
