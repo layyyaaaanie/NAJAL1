@@ -11,3 +11,6 @@ class Config:
     FIREBASE_SERVICE_ACCOUNT_PATH = os.environ.get(
         "FIREBASE_SERVICE_ACCOUNT_PATH", "serviceAccountKey.json"
     )
+
+    OPENAI_API_KEY = os.environ.get("OPENAI_API_KEY", "")
+    OPENAI_VISION_MODEL = os.environ.get("OPENAI_VISION_MODEL", "gpt-4o-mini")

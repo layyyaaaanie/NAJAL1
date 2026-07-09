@@ -8,15 +8,67 @@
 
 {% block extra_style %}
 <style>
-  .diag-result{ margin-top:1.25rem; background:#fff; border:1px solid var(--border); border-radius:16px; padding:1.25rem; }
-  .diag-result.hidden-result{ display:none; }
+  /* ===== تخطيط دائم يشبه تطبيقات الشات: سايدبار رفيع للمحادثات + منطقة رئيسية ===== */
+  .plant-check-layout{ display:flex; gap:.9rem; align-items:flex-start; margin-top:1.25rem; }
+
+  .sessions-sidebar{ flex:0 0 118px; max-width:118px; }
+  .sessions-sidebar-title{ font-family:'Cairo',sans-serif; font-weight:700; font-size:.68rem; color:var(--ink-soft); margin:0 0 .5rem; white-space:nowrap; }
+  .chat-sessions-list{ display:flex; flex-direction:column; gap:.35rem; max-height:520px; overflow-y:auto; padding-inline-end:.15rem; }
+  .chat-session-item{
+    text-align:start; font-family:'Tajawal',sans-serif; font-size:.7rem; background:#fff;
+    border:1px solid var(--border); border-radius:8px; padding:.4rem .5rem; cursor:pointer;
+    display:flex; align-items:center; gap:.3rem; line-height:1.35; width:100%; min-width:0;
+  }
+  .chat-session-item span:last-child{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0; }
+  .chat-session-item:hover{ border-color:var(--olive); }
+  .chat-session-item.active{ border-color:var(--olive); background: rgba(85,105,47,0.08); font-weight:700; }
+  .chat-sessions-empty{ font-size:.68rem; color:var(--ink-soft); margin:0; line-height:1.5; }
+
+  .plant-check-main{ flex:1; min-width:0; }
+
+  .diag-result{ background:#fff; border:1px solid var(--border); border-radius:16px; padding:1.25rem; }
+  .diag-empty-state{ text-align:center; padding:1.75rem .5rem; color:var(--ink-soft); font-size:.85rem; line-height:1.8; }
   .diag-top{ display:flex; align-items:center; gap:.75rem; margin-bottom:.6rem; }
   .diag-icon{ font-size:1.8rem; }
   .diag-title{ font-family:'Cairo',sans-serif; font-weight:800; font-size:1.05rem; }
   .diag-confidence{ font-size:.75rem; color:var(--ink-soft); }
-  .diag-tip{ background: rgba(192,138,78,0.12); color:#8a5f2c; border-radius:12px; padding:.7rem .9rem; font-size:.85rem; line-height:1.7; margin-top:.6rem; }
-  .diag-tip.ok{ background: rgba(44,91,84,0.08); color:var(--teal); }
+  .diag-section{ margin-top:.75rem; }
+  .diag-section-label{ font-family:'Cairo',sans-serif; font-weight:700; font-size:.8rem; margin:0 0 .3rem; color:var(--ink); }
+  .diag-description{ font-size:.85rem; color:var(--ink); line-height:1.75; margin:0; }
+  .diag-treatment{ background: rgba(192,138,78,0.12); color:#8a5f2c; border-radius:12px; padding:.7rem .9rem; font-size:.85rem; line-height:1.7; margin:0; }
+  .diag-treatment.ok{ background: rgba(44,91,84,0.08); color:var(--teal); }
   .diag-disclaimer{ font-size:.72rem; color:var(--ink-soft); margin-top:.7rem; line-height:1.6; }
+
+  .chat-box{ margin-top:1.25rem; border-top:1px dashed var(--border); padding-top:1rem; }
+  .chat-title{ font-family:'Cairo',sans-serif; font-weight:700; font-size:.85rem; margin:0 0 .6rem; }
+  .chat-messages{ display:flex; flex-direction:column; gap:.5rem; max-height:280px; overflow-y:auto; margin-bottom:.7rem; padding-inline-end:.2rem; }
+  .chat-messages:empty{ display:none; }
+  .chat-msg{ max-width:85%; padding:.55rem .85rem; border-radius:14px; font-size:.85rem; line-height:1.65; white-space:pre-wrap; }
+  .chat-msg.user{ align-self:flex-start; background:var(--olive); color:#fff; border-bottom-right-radius:4px; }
+  .chat-msg.assistant{ align-self:flex-end; background:var(--card-bg); border:1px solid var(--border); border-bottom-left-radius:4px; }
+  .chat-msg.pending{ color:var(--ink-soft); font-style:italic; }
+  .chat-input-row{ display:flex; gap:.5rem; align-items:center; }
+  .chat-input-row input[type="text"]{
+    flex:1; font-family:'Tajawal',sans-serif; font-size:.85rem; padding:.6rem .9rem;
+    border-radius:999px; border:1.5px solid var(--border); direction:rtl; text-align:right;
+  }
+  .chat-input-row input[type="text"]:focus{ outline:2px solid var(--olive); border-color:var(--olive); }
+  .chat-input-row button{ flex-shrink:0; }
+  .chat-input-row button[type="submit"]{ padding:.6rem 1.2rem; }
+  .chat-icon-btn{
+    width:42px; height:42px; border-radius:50%; border:1.5px solid var(--border);
+    background:#fff; font-size:1.1rem; cursor:pointer; display:flex; align-items:center; justify-content:center;
+    padding:0; transition: border-color .2s ease, transform .15s ease;
+  }
+  .chat-icon-btn:hover{ border-color:var(--olive); transform:translateY(-1px); }
+  .chat-icon-btn:disabled{ opacity:.5; cursor:not-allowed; transform:none; }
+
+  @media (max-width:640px){
+    .plant-check-layout{ flex-direction:column; }
+    .sessions-sidebar{ flex:0 0 auto; max-width:100%; width:100%; }
+    .chat-sessions-list{ flex-direction:row; overflow-x:auto; overflow-y:hidden; max-height:none; padding-bottom:.3rem; }
+    .chat-session-item{ flex-shrink:0; max-width:150px; }
+  }
 
   .alert-item{ display:flex; gap:.9rem; align-items:flex-start; background:#fff; border:1px solid var(--border); border-radius:14px; padding:1rem 1.1rem; margin-bottom:.75rem; }
   .alert-item.severity-high{ border-right:4px solid var(--danger); }
@@ -42,38 +94,69 @@
         <svg viewBox="0 0 24 24" fill="none"><path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.4" stroke="currentColor" stroke-width="1.6"/></svg>
       </span>
       <div>
-        <h2>🔍 فحص المحصول الفوري</h2>
-        <p>يلتقط عدة لقطات ويحللها فورًا، حتى بدون إنترنت سريع.</p>
+        <h2>🔍 فحص النبتة بالذكاء الاصطناعي</h2>
+        <p>صوّر النخلة أو أي نبتة، والذكاء الاصطناعي يفحصها ويحدد إذا كانت سليمة أو فيها مشكلة ظاهرة.</p>
       </div>
     </div>
 
-    <div class="camera-box">
-      <video id="video" muted playsinline hidden></video>
-      <canvas id="canvas" hidden></canvas>
-      <div class="camera-controls">
-        <button id="startCam" class="btn-primary" type="button">تشغيل الكاميرا</button>
-        <button id="captureBtn" class="btn-primary" type="button" disabled>📸 التقط وحلّل الآن</button>
-      </div>
-      <p class="capture-progress" id="captureProgress" hidden></p>
-      <p class="camera-fallback-note" id="camFallbackNote" hidden>تعذّر تشغيل الكاميرا — اختر وصف الأوراق يدويًا:</p>
-      <div class="choice-row" id="manualRow" style="margin-top:.9rem;" hidden>
-        <button class="choice-btn" data-sample="healthy" type="button">🌿 أوراق خضراء سليمة</button>
-        <button class="choice-btn" data-sample="yellow" type="button">🍂 اصفرار بالأوراق</button>
-        <button class="choice-btn" data-sample="spots" type="button">🕳️ بقع داكنة/ثقوب</button>
-      </div>
-      <div class="offline-badge">⚡ التقاط اللقطات محليًا، والتحليل عبر خادم نَجَلَ</div>
-    </div>
+    <div class="plant-check-layout">
+      <aside class="sessions-sidebar">
+        <p class="sessions-sidebar-title">📜 المحادثات</p>
+        <div class="chat-sessions-list" id="chatSessionsList">
+          <p class="chat-sessions-empty">لا توجد محادثات بعد</p>
+        </div>
+      </aside>
 
-    <div class="diag-result hidden-result" id="diagResult">
-      <div class="diag-top">
-        <span class="diag-icon" id="diagIcon">🌿</span>
-        <div>
-          <div class="diag-title" id="diagTitle">—</div>
-          <div class="diag-confidence" id="diagConfidence">—</div>
+      <div class="plant-check-main">
+        <div class="diag-result" id="diagResult">
+          <div id="diagEmptyState" class="diag-empty-state">
+            <p>📷 صوّر أو ارفع صورة نبتة عشان يبدأ التشخيص، وتقدر تسأل المساعد الزراعي بعدها</p>
+          </div>
+
+          <div id="diagContent" hidden>
+            <div class="diag-top">
+              <span class="diag-icon" id="diagIcon">🌿</span>
+              <div>
+                <div class="diag-title" id="diagTitle">—</div>
+                <div class="diag-confidence" id="diagConfidence">—</div>
+              </div>
+            </div>
+            <div class="diag-section">
+              <p class="diag-section-label">📋 الوصف</p>
+              <p class="diag-description" id="diagDescription">—</p>
+            </div>
+            <div class="diag-section">
+              <p class="diag-section-label">💊 العلاج المقترح</p>
+              <p class="diag-treatment" id="diagTreatment">—</p>
+            </div>
+            <p class="diag-disclaimer">فحص أولي فقط، لا يغني عن استشارة مختص.</p>
+          </div>
+
+          <div class="chat-box" id="chatBox">
+            <p class="chat-title">💬 اسأل المساعد الزراعي</p>
+
+            <video id="video" muted playsinline hidden></video>
+            <canvas id="canvas" hidden></canvas>
+            <p class="capture-progress" id="captureProgress" hidden></p>
+            <p class="camera-fallback-note" id="camFallbackNote" hidden>تعذّر تشغيل الكاميرا — اختر وصف الأوراق يدويًا (فحص مبسّط):</p>
+            <div class="choice-row" id="manualRow" hidden>
+              <button class="choice-btn" data-sample="healthy" type="button">🌿 أوراق خضراء سليمة</button>
+              <button class="choice-btn" data-sample="yellow" type="button">🍂 اصفرار بالأوراق</button>
+              <button class="choice-btn" data-sample="spots" type="button">🕳️ بقع داكنة/ثقوب</button>
+            </div>
+
+            <div class="chat-messages" id="chatMessages"></div>
+            <form class="chat-input-row" id="chatForm">
+              <button type="button" id="startCam" class="chat-icon-btn" title="تشغيل الكاميرا">📷</button>
+              <button type="button" id="uploadBtn" class="chat-icon-btn" title="ارفع صورة من الجهاز">📁</button>
+              <input type="file" id="fileInput" accept="image/*" hidden>
+              <input type="text" id="chatInput" placeholder="صوّر نبتة أولًا ثم اكتب سؤالك هنا..." autocomplete="off">
+              <button class="btn-primary" type="submit">إرسال</button>
+            </form>
+            <p class="offline-badge">🤖 يحلل تلقائيًا فور التقاط أو رفع الصورة</p>
+          </div>
         </div>
       </div>
-      <div class="diag-tip" id="diagTip">—</div>
-      <p class="diag-disclaimer">فحص أولي فقط، لا يغني عن استشارة مختص.</p>
     </div>
   </section>
 
@@ -134,32 +217,170 @@ function showToast(msg){
 const manualRow = document.getElementById('manualRow');
 const captureProgress = document.getElementById('captureProgress');
 const diagResult = document.getElementById('diagResult');
+const diagEmptyState = document.getElementById('diagEmptyState');
+const diagContent = document.getElementById('diagContent');
 const diagIcon = document.getElementById('diagIcon');
 const diagTitle = document.getElementById('diagTitle');
 const diagConfidence = document.getElementById('diagConfidence');
-const diagTip = document.getElementById('diagTip');
+const diagDescription = document.getElementById('diagDescription');
+const diagTreatment = document.getElementById('diagTreatment');
+const chatInputEl = document.getElementById('chatInput');
+
+let lastDiagnosis = null;
+let currentSessionId = null;
+let chatHistory = [];
+const chatMessagesEl = document.getElementById('chatMessages');
+const chatSessionsListEl = document.getElementById('chatSessionsList');
+
+function showDiagnosisContent(){
+  diagEmptyState.hidden = true;
+  diagContent.hidden = false;
+  chatInputEl.placeholder = 'اكتب سؤالك هنا...';
+}
 
 function renderDiagnosis(d){
   diagIcon.textContent = d.icon;
   diagTitle.textContent = d.title;
   diagConfidence.textContent = `نسبة ثقة التحليل: ${d.confidence}%`;
-  diagTip.textContent = d.tip;
-  diagTip.className = 'diag-tip ' + (d.tip_class || '');
-  diagResult.classList.remove('hidden-result');
+  diagDescription.textContent = d.description || '—';
+  diagTreatment.textContent = d.treatment || '—';
+  diagTreatment.className = 'diag-treatment ' + (d.tip_class || '');
+  showDiagnosisContent();
+  diagResult.scrollIntoView({ behavior:'smooth', block:'nearest' });
+
+  /* كل تشخيص جديد يبدأ محادثة جديدة، ويُحفظ في Firestore عبر الخادم
+     (الخادم يرجّع session_id إذا كان الفحص فعليًا عبر الذكاء الاصطناعي) */
+  lastDiagnosis = d;
+  currentSessionId = d.session_id || null;
+  chatHistory = [];
+  chatMessagesEl.innerHTML = '';
+  if(currentSessionId) loadChatSessions();
+}
+
+/* ============ محادثات سابقة محفوظة (Firestore عبر /farmer/chat-sessions) ============ */
+async function loadChatSessions(){
+  try{
+    const res = await fetch({{ url_for('farmer.chat_sessions')|tojson }});
+    const { sessions } = await res.json();
+    renderChatSessionsList(sessions);
+  }catch(err){ /* تجاهل بصمت — المحادثة الحالية تبقى تشتغل بدون القائمة */ }
+}
+
+function renderChatSessionsList(sessions){
+  if(!sessions || sessions.length === 0){
+    chatSessionsListEl.innerHTML = '<p class="chat-sessions-empty">لا توجد محادثات محفوظة بعد</p>';
+    return;
+  }
+  chatSessionsListEl.innerHTML = sessions.map(s => `
+    <button type="button" class="chat-session-item ${s.id === currentSessionId ? 'active' : ''}" data-session-id="${s.id}">
+      <span>${s.icon}</span><span>${s.title}</span>
+    </button>
+  `).join('');
+}
+
+chatSessionsListEl.addEventListener('click', async (e) => {
+  const btn = e.target.closest('.chat-session-item');
+  if(!btn) return;
+  await openChatSession(btn.dataset.sessionId);
+});
+
+async function openChatSession(sessionId){
+  const res = await fetch({{ url_for('farmer.chat_session_detail', session_id='__ID__')|tojson }}.replace('__ID__', sessionId));
+  if(!res.ok) return;
+  const { diagnosis, messages } = await res.json();
+
+  diagIcon.textContent = diagnosis.icon;
+  diagTitle.textContent = diagnosis.title;
+  diagConfidence.textContent = `نسبة ثقة التحليل: ${diagnosis.confidence}%`;
+  diagDescription.textContent = diagnosis.description || '—';
+  diagTreatment.textContent = diagnosis.treatment || '—';
+  diagTreatment.className = 'diag-treatment ' + (diagnosis.tip_class || '');
+  showDiagnosisContent();
+
+  lastDiagnosis = diagnosis;
+  currentSessionId = sessionId;
+  chatHistory = messages || [];
+  chatMessagesEl.innerHTML = '';
+  chatHistory.forEach(m => appendChatMessage(m.role, m.content));
+  loadChatSessions();
   diagResult.scrollIntoView({ behavior:'smooth', block:'nearest' });
 }
 
+/* ============ الشات مع المساعد الزراعي عبر /farmer/chat ============ */
+function appendChatMessage(role, text){
+  const div = document.createElement('div');
+  div.className = 'chat-msg ' + role;
+  div.textContent = text;
+  chatMessagesEl.appendChild(div);
+  chatMessagesEl.scrollTop = chatMessagesEl.scrollHeight;
+  return div;
+}
+
+document.getElementById('chatForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  if(!text) return;
+  if(!lastDiagnosis){
+    showToast('📷 صوّر أو ارفع صورة نبتة أولًا عشان تقدر تسأل عنها');
+    return;
+  }
+  input.value = '';
+  input.disabled = true;
+
+  appendChatMessage('user', text);
+  chatHistory.push({ role: 'user', content: text });
+  const pending = appendChatMessage('assistant pending', 'جاري الكتابة...');
+
+  try{
+    const res = await fetch({{ url_for('farmer.chat')|tojson }}, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ messages: chatHistory, diagnosis: lastDiagnosis, session_id: currentSessionId }),
+    });
+    const data = await res.json();
+    pending.textContent = data.reply;
+    pending.className = 'chat-msg assistant';
+    chatHistory.push({ role: 'assistant', content: data.reply });
+  }catch(err){
+    pending.textContent = 'تعذّر الاتصال بالمساعد، حاول مرة أخرى.';
+    pending.className = 'chat-msg assistant';
+  }finally{
+    input.disabled = false;
+    input.focus();
+  }
+});
+
+loadChatSessions();
+
 initCameraFeature({
   analyzeUrl: {{ url_for('farmer.diagnose_crop')|tojson }},
-  frameCount: 3,
+  frameFormat: 'image',
+  autoCapture: true,
   onFallback: () => { manualRow.hidden = false; },
-  onProgress: (i, total) => {
+  onProgress: () => {
     captureProgress.hidden = false;
-    captureProgress.textContent = `📸 جاري التقاط لقطة ${i} من ${total} لتحسين دقة التحليل...`;
+    captureProgress.textContent = '📸 جاري تحليل الصورة بالذكاء الاصطناعي...';
   },
-  buildPayload: (frames) => ({ frames }),
   onResult: (data) => {
-    captureProgress.textContent = '✅ تم دمج اللقطات وتحليلها عبر خادم نَجَلَ';
+    captureProgress.textContent = '✅ تم تحليل الصورة';
+    renderDiagnosis(data);
+  },
+});
+
+document.getElementById('uploadBtn').addEventListener('click', () => {
+  document.getElementById('fileInput').click();
+});
+
+initFileUpload({
+  inputId: 'fileInput',
+  analyzeUrl: {{ url_for('farmer.diagnose_crop')|tojson }},
+  onStart: () => {
+    captureProgress.hidden = false;
+    captureProgress.textContent = '📁 جاري تحليل الصورة المرفوعة بالذكاء الاصطناعي...';
+  },
+  onResult: (data) => {
+    captureProgress.textContent = '✅ تم تحليل الصورة';
     renderDiagnosis(data);
   },
 });
@@ -218,11 +439,5 @@ const pushToggle = document.getElementById('pushToggle');
 pushToggle.addEventListener('change', () => {
   showToast(pushToggle.checked ? '✅ تم تفعيل التنبيهات الفورية' : 'تم إيقاف التنبيهات الفورية');
 });
-
-setTimeout(() => {
-  if(pushToggle.checked){
-    showToast('🔴 تنبيه جديد: تم رصد سوسة النخيل الحمراء بالقرب من منطقتك');
-  }
-}, 2500);
 </script>
 {% endblock %}
