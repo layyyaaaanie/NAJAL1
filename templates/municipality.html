@@ -1,0 +1,206 @@
+{% extends "dashboard_base.html" %}
+{% block title %}نَجَلَ | لوحة البلدية{% endblock %}
+{% block brand_label %}لوحة البلدية{% endblock %}
+{% block page_title %}لوحة البلدية 🏛️{% endblock %}
+{% block page_subtitle %}خريطة احتياج التشجير وطلبات المواطنين.{% endblock %}
+
+{% block extra_style %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  .dashboard-grid{ display:grid; grid-template-columns: 1fr; gap: 1.25rem; align-items:start; }
+  @media (min-width:960px){ .dashboard-grid{ grid-template-columns: 1.7fr 1fr; } }
+
+  .legend-bar{ display:flex; gap:.9rem; flex-wrap:wrap; align-items:center; margin-bottom:.9rem; font-size:.78rem; color:var(--ink-soft); }
+  .legend-bar b{ font-family:'Cairo',sans-serif; color:var(--ink); }
+  .legend-bar .dot{ width:10px; height:10px; border-radius:50%; display:inline-block; margin-inline-end:.35rem; vertical-align:middle; }
+  .dot.high{ background:var(--danger); } .dot.mid{ background:var(--warn); } .dot.low{ background:var(--safe); }
+
+  .city-map-wrap{ background: var(--road); border-radius:18px; padding:.5rem; }
+  #realMap{ width:100%; height:420px; border-radius:14px; }
+  .leaflet-container{ font-family:'Tajawal',sans-serif; }
+
+  .map-detail{ margin-top:1rem; background:#fff; border:1px solid var(--border); border-radius:14px; padding:.9rem 1.1rem; min-height:1rem; }
+  .map-detail-empty{ margin:0; font-size:.85rem; color:var(--ink-soft); text-align:center; }
+  .map-detail-content .dd-top{ display:flex; align-items:center; justify-content:space-between; gap:.6rem; flex-wrap:wrap; margin-bottom:.6rem; }
+  .map-detail-content h3{ font-family:'Cairo',sans-serif; font-weight:800; font-size:.98rem; margin:0; }
+  .need-tag{ font-family:'Cairo',sans-serif; font-weight:700; font-size:.72rem; padding:.22rem .65rem; border-radius:999px; }
+  .need-tag.high{ background: rgba(179,66,46,0.12); color:var(--danger); }
+  .need-tag.mid{ background: rgba(217,164,65,0.2); color:#8a5f2c; }
+  .need-tag.low{ background: rgba(76,122,69,0.14); color:var(--safe); }
+  .green-count-note{ font-size:.72rem; color:var(--ink-soft); margin:0 0 .6rem; }
+
+  .rec-chips{ display:flex; gap:.5rem; flex-wrap:wrap; margin-bottom:.4rem; }
+  .chip{ background: rgba(44,91,84,0.08); color:var(--teal); font-size:.8rem; font-weight:500; padding:.4rem .8rem; border-radius:999px; line-height:1.4; }
+  .rec-source{ font-size:.7rem; color:var(--ink-soft); margin-bottom:.35rem; }
+  .rec-confidence{ font-size:.72rem; color:var(--ink-soft); }
+
+  .weather-strip{ font-size:.8rem; color:var(--ink-soft); text-align:center; margin:0 0 .8rem; }
+  .weather-strip b{ color:var(--ink); font-family:'Cairo',sans-serif; }
+  .need-disclaimer{ font-size:.7rem; color:var(--ink-soft); margin:.5rem 0 0; text-align:center; }
+  .other-neighborhoods{ margin-top:.7rem; font-size:.78rem; color:var(--ink-soft); }
+  .other-neighborhoods summary{ cursor:pointer; color:var(--teal); font-weight:500; }
+  .other-neighborhoods p{ margin:.6rem 0 0; line-height:2; }
+
+  .filter-row{ display:flex; gap:.4rem; flex-wrap:wrap; margin-bottom:.9rem; }
+  .chip-btn{
+    font-family:'Tajawal',sans-serif; font-size:.78rem; font-weight:500;
+    background:#fff; border:1.5px solid var(--border); color:var(--ink);
+    border-radius:999px; padding:.4rem .85rem; cursor:pointer;
+    transition: border-color .2s ease, background .2s ease;
+  }
+  .chip-btn:hover{ border-color: var(--teal); }
+  .chip-btn.is-selected{ border-color: var(--teal); background: rgba(44,91,84,0.08); font-weight:700; }
+
+  .request-list{ display:flex; flex-direction:column; gap:.7rem; max-height:560px; overflow-y:auto; padding-inline-end:.3rem; }
+  .request-list::-webkit-scrollbar{ width:6px; }
+  .request-list::-webkit-scrollbar-thumb{ background: var(--border); border-radius:999px; }
+
+  .request-card{ background:#fff; border:1px solid var(--border); border-radius:14px; padding:.8rem .9rem; }
+  .request-top{ display:flex; justify-content:space-between; align-items:flex-start; gap:.5rem; }
+  .request-name{ font-family:'Cairo',sans-serif; font-weight:800; font-size:.88rem; }
+  .request-meta{ font-size:.74rem; color:var(--ink-soft); margin-top:.2rem; }
+  .status-badge{ font-family:'Cairo',sans-serif; font-weight:700; font-size:.68rem; padding:.22rem .6rem; border-radius:999px; white-space:nowrap; flex-shrink:0; }
+  .status-badge.pending{ background: rgba(192,138,78,0.18); color:#8a5f2c; }
+  .status-badge.approved{ background: rgba(44,91,84,0.12); color:var(--teal); }
+  .status-badge.rejected{ background: rgba(179,66,46,0.12); color:var(--danger); }
+
+  .request-actions{ display:flex; gap:.4rem; margin-top:.6rem; align-items:center; }
+  .icon-btn{
+    width:30px; height:30px; border-radius:50%; border:none; cursor:pointer; font-size:.85rem;
+    display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;
+    transition: transform .15s ease;
+  }
+  .icon-btn:hover{ transform: translateY(-1px); }
+  .icon-btn.approve{ background: var(--teal); color:#fff; }
+  .icon-btn.reject{ background:#fff; color:var(--danger); border:1.5px solid rgba(179,66,46,0.4); }
+  .ai-toggle{ font-family:'Tajawal',sans-serif; font-size:.75rem; color:var(--teal); background:none; border:none; cursor:pointer; text-decoration:underline; padding:0; }
+  .ai-inline{ margin-top:.55rem; display:none; }
+  .ai-inline.show{ display:block; }
+  .ai-inline .rec-chips .chip{ font-size:.72rem; padding:.3rem .65rem; }
+
+  .empty-note{ text-align:center; color:var(--ink-soft); font-size:.85rem; padding:1rem 0; }
+</style>
+{% endblock %}
+
+{% macro rec_chips(rec) %}
+<div class="rec-chips">
+  <span class="chip">📍 {{ rec.location }}</span>
+  <span class="chip">🌳 {{ rec.tree }}</span>
+  <span class="chip">💧 {{ rec.irrigation_method }}</span>
+  <span class="chip">🗓️ {{ rec.schedule }}</span>
+</div>
+<div class="rec-confidence">🤖 {{ rec.confidence }}%</div>
+{% endmacro %}
+
+{% block main %}
+<div class="dashboard-grid">
+
+  <!-- ================= خريطة بريدة ================= -->
+  <section class="card">
+    <div class="card-head">
+      <span class="card-icon">🗺️</span>
+      <h2>خريطة أحياء بريدة — الاحتياج للتشجير</h2>
+    </div>
+
+    <div class="legend-bar">
+      <span><span class="dot high"></span>احتياج عالٍ <b>{{ counts.high }}</b></span>
+      <span><span class="dot mid"></span>متوسط <b>{{ counts.mid }}</b></span>
+      <span><span class="dot low"></span>تغطية جيدة <b>{{ counts.low }}</b></span>
+    </div>
+
+    <p class="weather-strip" id="weatherStrip">{{ weather_strip|safe }}</p>
+
+    <div class="city-map-wrap">
+      <div id="realMap"></div>
+    </div>
+
+    <div class="map-detail" id="mapDetail">
+      <p class="map-detail-empty" id="mapDetailEmpty">👆 اضغط على أي حي لعرض توصية الذكاء الاصطناعي</p>
+    </div>
+
+    <p class="need-disclaimer">* الاحتياج من بيانات OpenStreetMap الفعلية، وطرق الري حسب <a href="https://rai.sio.gov.sa/" target="_blank" rel="noopener">منصة ري</a>.</p>
+
+    <details class="other-neighborhoods">
+      <summary>بقية أحياء بريدة ({{ other_neighborhoods|length }})</summary>
+      <p>{{ other_neighborhoods|join('، ') }}</p>
+    </details>
+  </section>
+
+  <!-- ================= خانة الطلبات ================= -->
+  <aside class="card">
+    <div class="card-head">
+      <span class="card-icon">📋</span>
+      <h2>طلبات المواطنين</h2>
+    </div>
+
+    <div class="filter-row" id="requestFilters">
+      <button class="chip-btn is-selected" data-filter="all" type="button">الكل</button>
+      <button class="chip-btn" data-filter="pending" type="button">قيد المراجعة</button>
+      <button class="chip-btn" data-filter="approved" type="button">مقبولة</button>
+      <button class="chip-btn" data-filter="rejected" type="button">مرفوضة</button>
+    </div>
+
+    <div class="request-list" id="requestsList">
+      {% if requests %}
+        {% for r in requests %}
+        <div class="request-card" data-status="{{ r.status }}">
+          <div class="request-top">
+            <div>
+              <div class="request-name">{{ r.name }}</div>
+              <div class="request-meta">{{ r.district_name }} · {{ r.type_label }} · {{ r.date }}</div>
+            </div>
+            <span class="status-badge {{ r.status }}">{{ r.status_label }}</span>
+          </div>
+          <div class="request-actions">
+            {% if r.status == 'pending' %}
+              <form method="post" action="{{ url_for('municipality.approve_request', request_id=r.id) }}">
+                <button class="icon-btn approve" type="submit" title="قبول">✅</button>
+              </form>
+              <form method="post" action="{{ url_for('municipality.reject_request', request_id=r.id) }}">
+                <button class="icon-btn reject" type="submit" title="رفض">❌</button>
+              </form>
+            {% endif %}
+            {% if r.recommendation %}
+              <button class="ai-toggle" data-toggle="ai-{{ r.id }}" type="button">🤖 توصية الذكاء الاصطناعي</button>
+            {% endif %}
+          </div>
+          {% if r.recommendation %}
+            <div class="ai-inline" id="ai-{{ r.id }}">{{ rec_chips(r.recommendation) }}</div>
+          {% endif %}
+        </div>
+        {% endfor %}
+      {% else %}
+        <p class="empty-note">لا توجد طلبات بعد</p>
+      {% endif %}
+    </div>
+  </aside>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+  window.NAJAL_NEIGHBORHOODS = {{ neighborhoods|tojson }};
+  window.NAJAL_NEED_TAG_LABEL = {{ need_tag_label|tojson }};
+  window.NAJAL_RECOMMENDATION_URL_BASE = {{ url_for('municipality.recommendation', district_id='__ID__')|tojson }};
+</script>
+<script src="{{ url_for('static', filename='js/municipality-map.js') }}"></script>
+<script>
+document.getElementById('requestFilters').addEventListener('click', (e) => {
+  const btn = e.target.closest('.chip-btn[data-filter]');
+  if(!btn) return;
+  document.querySelectorAll('#requestFilters .chip-btn').forEach(b => b.classList.toggle('is-selected', b === btn));
+  const filter = btn.dataset.filter;
+  document.querySelectorAll('#requestsList .request-card').forEach(card => {
+    card.hidden = filter !== 'all' && card.dataset.status !== filter;
+  });
+});
+
+document.getElementById('requestsList').addEventListener('click', (e) => {
+  const btn = e.target.closest('.ai-toggle');
+  if(!btn) return;
+  document.getElementById(btn.dataset.toggle).classList.toggle('show');
+});
+</script>
+{% endblock %}

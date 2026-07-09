@@ -1,77 +1,23 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>نَجَلَ | البوابة</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800;900&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
+{% extends "base.html" %}
+{% block title %}نَجَلَ | البوابة{% endblock %}
+
+{% block extra_style %}
 <style>
-  :root{
-    --bg-a: #F2ECDD;
-    --bg-b: #E7DFC7;
-    --ink: #26332C;
-    --ink-soft: #5C6B5F;
-    --card-bg: #FBF8EF;
-    --border: #DED0AF;
-    --copper: #C08A4E;
-    --teal: #2C5B54;
-    --olive: #55692F;
-    --danger: #B3432E;
-    --shadow: 0 16px 38px -16px rgba(38,51,44,0.32);
-  }
-
-  *{ box-sizing:border-box; }
-
-  body{
-    margin:0;
-    min-height:100vh;
-    display:flex;
-    flex-direction:column;
-    background: linear-gradient(165deg, var(--bg-a), var(--bg-b));
-    color: var(--ink);
-    font-family:'Tajawal', sans-serif;
-    direction:rtl;
-  }
-
-  .frieze{
-    height: 18px;
-    width:100%;
-    flex-shrink:0;
-    background-color: var(--teal);
-    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='26' height='18'><line x1='0' y1='9' x2='9' y2='9' stroke='%23C08A4E' stroke-width='2'/><rect x='9' y='6' width='6' height='6' fill='%23C08A4E'/><line x1='15' y1='9' x2='26' y2='9' stroke='%23C08A4E' stroke-width='2'/></svg>");
-    background-repeat: repeat-x;
-    background-size: 26px 18px;
-  }
-
   main{ flex:1; display:flex; align-items:center; justify-content:center; padding: 2.75rem 1.5rem; }
-
   .page{ max-width: 1020px; width:100%; margin:0 auto; text-align:center; }
 
-  /* ===== الهوية ===== */
   .brand{ display:flex; flex-direction:column; align-items:center; margin-bottom: .5rem; }
   .brand-logo-img{ width: 160px; max-width: 50vw; height: auto; display:block; }
-  .brand-tagline{
-    font-family:'Tajawal', sans-serif; font-weight:500; font-size:.85rem;
-    letter-spacing:.5px; color: var(--ink-soft); margin:.4rem 0 0;
-  }
+  .brand-tagline{ font-family:'Tajawal', sans-serif; font-weight:500; font-size:.85rem; letter-spacing:.5px; color: var(--ink-soft); margin:.4rem 0 0; }
 
   .circuit-divider{ width:220px; height:18px; margin: 1.5rem auto; }
   .circuit-divider path{ stroke: var(--copper); stroke-width:2; fill:none; }
   .circuit-divider circle{ fill: var(--teal); }
 
-  h2.section-title{
-    font-family:'Cairo', sans-serif; font-weight:800;
-    font-size: clamp(1.4rem, 3vw, 1.8rem); margin: 0 0 .5rem; color: var(--ink);
-  }
+  h2.section-title{ font-family:'Cairo', sans-serif; font-weight:800; font-size: clamp(1.4rem, 3vw, 1.8rem); margin: 0 0 .5rem; color: var(--ink); }
   .subtitle{ color: var(--ink-soft); max-width: 46ch; margin: 0 auto; line-height:1.8; font-size: .98rem; }
 
-  [hidden]{ display:none !important; }
-
-  /* ===== شاشة اختيار الصفة ===== */
   .role-group{ display:grid; grid-template-columns: repeat(3, 1fr); gap: 1.25rem; margin: 2.5rem 0 2.25rem; }
-
   .role-card{
     --accent: var(--teal);
     position:relative; background: var(--card-bg); border: 2px solid var(--border); border-radius: 20px;
@@ -82,9 +28,7 @@
   .role-card:hover{ transform: translateY(-5px); box-shadow: var(--shadow); }
   .role-card:focus-visible{ outline: 3px solid var(--accent); outline-offset:3px; }
   .role-card.is-selected{ border-color: var(--accent); box-shadow: var(--shadow); }
-  .role-card.is-selected::before{
-    content:""; position:absolute; inset:0; border-radius:20px; background: var(--accent); opacity:.07; pointer-events:none;
-  }
+  .role-card.is-selected::before{ content:""; position:absolute; inset:0; border-radius:20px; background: var(--accent); opacity:.07; pointer-events:none; }
   .role-icon{ width:54px; height:54px; color: var(--accent); }
   .role-icon svg{ width:100%; height:100%; }
   .role-name{ font-family:'Cairo', sans-serif; font-weight:700; font-size:1.2rem; }
@@ -106,7 +50,6 @@
   .continue-btn:not(:disabled):hover{ background: var(--ink); transform: translateY(-2px); }
 
   @media (max-width:720px){ .role-group{ grid-template-columns: 1fr; } }
-
   @media (prefers-reduced-motion: no-preference){
     .role-card{ animation: rise .5s ease both; }
     .role-card:nth-child(1){ animation-delay:.05s; }
@@ -114,17 +57,12 @@
     .role-card:nth-child(3){ animation-delay:.25s; }
     @keyframes rise{ from{opacity:0; transform:translateY(16px);} to{opacity:1; transform:translateY(0);} }
   }
-  @media (prefers-reduced-motion: reduce){ *{ transition:none !important; animation:none !important; } }
 
-  /* ===== شاشة تسجيل الدخول/إنشاء حساب ===== */
   .auth-wrap{ max-width:420px; width:100%; margin:0 auto; }
   .auth-wrap h1{ font-family:'Cairo',sans-serif; font-weight:800; font-size:1.4rem; margin:0 0 .25rem; }
   .role-hint{ color:var(--ink-soft); font-size:.85rem; margin:0 0 1.5rem; }
 
-  .auth-card{
-    background: var(--card-bg); border:1px solid var(--border); border-radius:22px;
-    padding:1.75rem; box-shadow: var(--shadow); text-align:start;
-  }
+  .auth-card{ background: var(--card-bg); border:1px solid var(--border); border-radius:22px; padding:1.75rem; box-shadow: var(--shadow); text-align:start; }
 
   .tabs{ display:flex; background:#fff; border:1px solid var(--border); border-radius:999px; padding:4px; margin-bottom:1.5rem; }
   .tab-btn{
@@ -148,10 +86,7 @@
 
   .pass-wrap{ position:relative; }
   .pass-wrap input{ width:100%; padding-left:2.6rem; }
-  .toggle-eye{
-    position:absolute; left:.6rem; top:50%; transform:translateY(-50%);
-    background:none; border:none; cursor:pointer; color:var(--ink-soft); font-size:.85rem; padding:.2rem;
-  }
+  .toggle-eye{ position:absolute; left:.6rem; top:50%; transform:translateY(-50%); background:none; border:none; cursor:pointer; color:var(--ink-soft); font-size:.85rem; padding:.2rem; }
   .hint{ font-size:.72rem; color:var(--ink-soft); margin-top:.3rem; }
 
   .submit-btn{
@@ -161,9 +96,8 @@
   }
   .submit-btn:hover{ background: var(--ink); transform: translateY(-1px); }
 
-  .msg{ font-size:.82rem; border-radius:10px; padding:.6rem .85rem; margin-top:-.3rem; display:none; }
-  .msg.error{ display:block; background:rgba(179,67,46,0.1); color:var(--danger); }
-  .msg.success{ display:block; background:rgba(44,91,84,0.1); color:var(--teal); }
+  .msg{ font-size:.82rem; border-radius:10px; padding:.6rem .85rem; margin-top:-.3rem; }
+  .msg.error{ background:rgba(179,67,46,0.1); color:var(--danger); }
 
   .security-note{ font-size:.72rem; color:var(--ink-soft); text-align:center; margin-top:1.1rem; line-height:1.7; }
   .back-text-link{
@@ -171,19 +105,17 @@
     margin-top:1rem; text-decoration:underline; background:none; border:none; cursor:pointer; width:100%;
     font-family:'Tajawal',sans-serif;
   }
-
-  .form-note{ font-size:.78rem; color:var(--danger); text-align:center; margin-top:.5rem; }
 </style>
-</head>
-<body>
+{% endblock %}
 
+{% block body %}
 <div class="frieze" aria-hidden="true"></div>
 
 <main>
   <div class="page">
 
     <div class="brand">
-      <img class="brand-logo-img" src="najal-logo.png" alt="شعار نجلَ">
+      <img class="brand-logo-img" src="{{ url_for('static', filename='img/najal-logo.png') }}" alt="شعار نجلَ">
       <p class="brand-tagline">حلول الزراعة الذكية للقصيم</p>
     </div>
 
@@ -193,7 +125,7 @@
     </svg>
 
     <!-- ============ شاشة 1: اختيار الصفة ============ -->
-    <div id="screenRoles">
+    <div id="screenRoles" {% if initial_role or login_error or signup_error %}hidden{% endif %}>
       <h2 class="section-title">اختر صفتك للمتابعة</h2>
       <p class="subtitle">حدد الفئة التي تنطبق عليك للمتابعة</p>
 
@@ -243,59 +175,63 @@
     </div>
 
     <!-- ============ شاشة 2: تسجيل الدخول / إنشاء حساب ============ -->
-    <div id="screenAuth" hidden>
+    <div id="screenAuth" {% if not (initial_role or login_error or signup_error) %}hidden{% endif %}>
       <div class="auth-wrap">
-        <img src="najal-logo.png" alt="" style="width:64px;margin-bottom:.5rem;" aria-hidden="true">
-        <h1 id="pageTitle">تسجيل الدخول</h1>
-        <p class="role-hint" id="roleHint">سجّل دخولك أو أنشئ حسابًا جديدًا للمتابعة</p>
+        <img src="{{ url_for('static', filename='img/najal-logo.png') }}" alt="" style="width:64px;margin-bottom:.5rem;" aria-hidden="true">
+        <h1 id="pageTitle">{{ 'إنشاء حساب جديد' if active_tab == 'signup' else 'تسجيل الدخول' }}</h1>
+        <p class="role-hint" id="roleHint">
+          {% if initial_role %}للمتابعة إلى لوحة {{ role_names[initial_role] }}، سجّل دخولك أو أنشئ حسابًا جديدًا{% else %}سجّل دخولك أو أنشئ حسابًا جديدًا للمتابعة{% endif %}
+        </p>
 
         <div class="auth-card">
           <div class="tabs">
-            <button type="button" class="tab-btn active" data-tab="login">تسجيل الدخول</button>
-            <button type="button" class="tab-btn" data-tab="signup">إنشاء حساب جديد</button>
+            <button type="button" class="tab-btn {{ 'active' if active_tab != 'signup' else '' }}" data-tab="login">تسجيل الدخول</button>
+            <button type="button" class="tab-btn {{ 'active' if active_tab == 'signup' else '' }}" data-tab="signup">إنشاء حساب جديد</button>
           </div>
 
-          <form id="loginForm" class="auth-form active" novalidate>
+          <form id="loginForm" class="auth-form {{ 'active' if active_tab != 'signup' else '' }}" method="post" action="{{ url_for('index.login') }}" novalidate>
+            <input type="hidden" name="role" id="loginRole" value="{{ initial_role or '' }}">
             <div class="field">
               <label for="loginPhone">رقم الجوال</label>
-              <input type="tel" id="loginPhone" placeholder="05xxxxxxxx" inputmode="numeric" autocomplete="tel" required>
+              <input type="tel" id="loginPhone" name="phone" value="{{ login_phone }}" placeholder="05xxxxxxxx" inputmode="numeric" autocomplete="tel" required>
             </div>
             <div class="field">
               <label for="loginPassword">كلمة المرور</label>
               <div class="pass-wrap">
-                <input type="password" id="loginPassword" placeholder="••••••••" autocomplete="current-password" required>
+                <input type="password" id="loginPassword" name="password" placeholder="••••••••" autocomplete="current-password" required>
                 <button type="button" class="toggle-eye" data-target="loginPassword">إظهار</button>
               </div>
             </div>
-            <p class="msg" id="loginMsg"></p>
+            {% if login_error %}<p class="msg error">{{ login_error }}</p>{% endif %}
             <button type="submit" class="submit-btn">دخول</button>
           </form>
 
-          <form id="signupForm" class="auth-form" novalidate>
+          <form id="signupForm" class="auth-form {{ 'active' if active_tab == 'signup' else '' }}" method="post" action="{{ url_for('index.signup') }}" novalidate>
+            <input type="hidden" name="role" id="signupRole" value="{{ initial_role or '' }}">
             <div class="field">
               <label for="signupName">الاسم الكامل</label>
-              <input type="text" id="signupName" placeholder="اسمك الثلاثي" autocomplete="name" required>
+              <input type="text" id="signupName" name="name" value="{{ signup_name }}" placeholder="اسمك الثلاثي" autocomplete="name" required>
             </div>
             <div class="field">
               <label for="signupPhone">رقم الجوال</label>
-              <input type="tel" id="signupPhone" placeholder="05xxxxxxxx" inputmode="numeric" autocomplete="tel" required>
+              <input type="tel" id="signupPhone" name="phone" value="{{ signup_phone }}" placeholder="05xxxxxxxx" inputmode="numeric" autocomplete="tel" required>
               <span class="hint">يُستخدم لتسجيل الدخول لاحقًا، ولن يُعرض لأي جهة أخرى</span>
             </div>
             <div class="field">
               <label for="signupPassword">كلمة المرور</label>
               <div class="pass-wrap">
-                <input type="password" id="signupPassword" placeholder="8 أحرف على الأقل" autocomplete="new-password" required>
+                <input type="password" id="signupPassword" name="password" placeholder="8 أحرف على الأقل" autocomplete="new-password" required>
                 <button type="button" class="toggle-eye" data-target="signupPassword">إظهار</button>
               </div>
             </div>
             <div class="field">
               <label for="signupPassword2">تأكيد كلمة المرور</label>
               <div class="pass-wrap">
-                <input type="password" id="signupPassword2" placeholder="أعد كتابة كلمة المرور" autocomplete="new-password" required>
+                <input type="password" id="signupPassword2" name="password2" placeholder="أعد كتابة كلمة المرور" autocomplete="new-password" required>
                 <button type="button" class="toggle-eye" data-target="signupPassword2">إظهار</button>
               </div>
             </div>
-            <p class="msg" id="signupMsg"></p>
+            {% if signup_error %}<p class="msg error">{{ signup_error }}</p>{% endif %}
             <button type="submit" class="submit-btn">إنشاء الحساب والدخول</button>
           </form>
 
@@ -310,32 +246,16 @@
 
 <div class="frieze" aria-hidden="true"></div>
 
-<script type="module">
-  import {
-    auth, db, syntheticEmail,
-    createUserWithEmailAndPassword, signInWithEmailAndPassword,
-    doc, setDoc, getDoc, serverTimestamp
-  } from './firebase-config.js';
+<script>
+  /* واجهة بحتة فقط: التبديل بين الشاشتين/التبويبين وإظهار كلمة المرور.
+     كل منطق التحقق والمصادقة يجري في Flask عبر إرسال النماذج مباشرة. */
+  const screenRoles = document.getElementById('screenRoles');
+  const screenAuth = document.getElementById('screenAuth');
+  const roleNames = {{ role_names|tojson }};
 
-  /* ============ حالة الشاشات ============ */
-  const screens = {
-    roles: document.getElementById('screenRoles'),
-    auth: document.getElementById('screenAuth'),
-  };
-  function showScreen(name){
-    Object.values(screens).forEach(s => s.hidden = true);
-    screens[name].hidden = false;
-  }
-
-  const roleNames = { citizen:'المواطن', farmer:'مزارع', municipality:'بلدية' };
-  const nextPageFor = { citizen:'citizen.html', farmer:'farmer.html', municipality:'municipality.html' };
-
-  let currentRole = null;
-
-  /* ============ شاشة 1: اختيار الصفة ============ */
   const cards = Array.from(document.querySelectorAll('.role-card'));
   const continueBtn = document.getElementById('continueBtn');
-  let selectedRole = null;
+  let selectedRole = {{ (initial_role or '')|tojson }} || null;
 
   function selectCard(card){
     cards.forEach(c => { c.classList.remove('is-selected'); c.setAttribute('aria-checked','false'); c.tabIndex = -1; });
@@ -347,6 +267,7 @@
   }
 
   cards.forEach((card, i) => {
+    if(card.dataset.role === selectedRole) selectCard(card);
     card.addEventListener('click', () => selectCard(card));
     card.addEventListener('keydown', (e) => {
       if(e.key === 'ArrowDown' || e.key === 'ArrowRight'){
@@ -362,10 +283,12 @@
   });
 
   function goToAuth(role){
-    currentRole = role;
     document.getElementById('roleHint').textContent =
       `للمتابعة إلى لوحة ${roleNames[role] || 'المستخدم'}، سجّل دخولك أو أنشئ حسابًا جديدًا`;
-    showScreen('auth');
+    document.getElementById('loginRole').value = role;
+    document.getElementById('signupRole').value = role;
+    screenRoles.hidden = true;
+    screenAuth.hidden = false;
   }
 
   continueBtn.addEventListener('click', () => {
@@ -373,14 +296,11 @@
     goToAuth(selectedRole);
   });
 
-  /* دعم فتح الرابط مباشرة على شاشة الدخول لصفة معيّنة، مثل index.html?role=citizen */
-  const initialParams = new URLSearchParams(location.search);
-  const initialRole = initialParams.get('role');
-  if(initialRole && roleNames[initialRole]){
-    goToAuth(initialRole);
-  }
+  document.getElementById('backToRolesBtn').addEventListener('click', () => {
+    screenAuth.hidden = true;
+    screenRoles.hidden = false;
+  });
 
-  /* ============ شاشة 2: تسجيل الدخول / إنشاء حساب ============ */
   const tabBtns = document.querySelectorAll('.tab-btn');
   const authForms = { login: document.getElementById('loginForm'), signup: document.getElementById('signupForm') };
   tabBtns.forEach(btn => {
@@ -401,73 +321,5 @@
       btn.textContent = show ? 'إخفاء' : 'إظهار';
     });
   });
-
-  document.getElementById('backToRolesBtn').addEventListener('click', () => showScreen('roles'));
-
-  function normalizePhone(v){ return v.trim().replace(/[^0-9]/g,''); }
-  function isValidSaudiPhone(v){ return /^0?5[0-9]{8}$/.test(v); }
-
-  function goToDashboard(){
-    window.location.href = nextPageFor[currentRole] || 'citizen.html';
-  }
-
-  function showMsg(el, text, type){ el.textContent = text; el.className = 'msg ' + type; }
-
-  function authErrorMessage(err){
-    switch(err.code){
-      case 'auth/email-already-in-use': return 'رقم الجوال مسجّل مسبقًا لهذه الصفة، سجّل الدخول بدلًا من ذلك';
-      case 'auth/weak-password': return 'كلمة المرور ضعيفة جدًا، اختر كلمة أقوى';
-      case 'auth/invalid-credential':
-      case 'auth/user-not-found':
-      case 'auth/wrong-password': return 'رقم الجوال أو كلمة المرور غير صحيحة، أو لا يوجد حساب بهذا الرقم لهذه الصفة';
-      case 'auth/too-many-requests': return 'محاولات كثيرة متتالية، حاول لاحقًا';
-      default: return 'حدث خطأ غير متوقع، الرجاء المحاولة مرة أخرى';
-    }
-  }
-
-  document.getElementById('loginForm').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const msg = document.getElementById('loginMsg');
-    const phone = normalizePhone(document.getElementById('loginPhone').value);
-    const password = document.getElementById('loginPassword').value;
-
-    if(!isValidSaudiPhone(phone)){ showMsg(msg, 'أدخل رقم جوال سعودي صحيح (05xxxxxxxx)', 'error'); return; }
-    if(password.length < 4){ showMsg(msg, 'أدخل كلمة المرور', 'error'); return; }
-
-    try{
-      await signInWithEmailAndPassword(auth, syntheticEmail(phone, currentRole), password);
-      showMsg(msg, 'تم تسجيل الدخول بنجاح، جاري تحويلك...', 'success');
-      setTimeout(goToDashboard, 500);
-    }catch(err){
-      showMsg(msg, authErrorMessage(err), 'error');
-    }
-  });
-
-  document.getElementById('signupForm').addEventListener('submit', async (e) => {
-    e.preventDefault();
-    const msg = document.getElementById('signupMsg');
-    const name = document.getElementById('signupName').value.trim();
-    const phone = normalizePhone(document.getElementById('signupPhone').value);
-    const pass1 = document.getElementById('signupPassword').value;
-    const pass2 = document.getElementById('signupPassword2').value;
-
-    if(name.length < 3){ showMsg(msg, 'أدخل اسمك كاملًا', 'error'); return; }
-    if(!isValidSaudiPhone(phone)){ showMsg(msg, 'أدخل رقم جوال سعودي صحيح (05xxxxxxxx)', 'error'); return; }
-    if(pass1.length < 8){ showMsg(msg, 'كلمة المرور يجب ألا تقل عن 8 أحرف', 'error'); return; }
-    if(pass1 !== pass2){ showMsg(msg, 'كلمتا المرور غير متطابقتين', 'error'); return; }
-
-    try{
-      const cred = await createUserWithEmailAndPassword(auth, syntheticEmail(phone, currentRole), pass1);
-      await setDoc(doc(db, 'users', cred.user.uid), {
-        name, phone, role: currentRole, createdAt: serverTimestamp()
-      });
-      showMsg(msg, 'تم إنشاء الحساب بنجاح، جاري تحويلك...', 'success');
-      setTimeout(goToDashboard, 500);
-    }catch(err){
-      showMsg(msg, authErrorMessage(err), 'error');
-    }
-  });
 </script>
-
-</body>
-</html>
+{% endblock %}

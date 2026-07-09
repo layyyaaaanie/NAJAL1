@@ -1,1 +1,11 @@
 .firebase/
+
+# Python
+__pycache__/
+*.pyc
+venv/
+.venv/
+
+# Secrets
+.env
+serviceAccountKey.json

@@ -1,0 +1,228 @@
+{% extends "dashboard_base.html" %}
+{% block title %}نَجَلَ | لوحة المزارع{% endblock %}
+{% block frieze_class %}frieze--accent{% endblock %}
+{% block topbar_class %}topbar--accent{% endblock %}
+{% block brand_label %}لوحة المزارع{% endblock %}
+{% block page_title %}أهلًا بك أيها المزارع 🌾{% endblock %}
+{% block page_subtitle %}افحص محصولك، وتابع تنبيهات المزارع القريبة منك.{% endblock %}
+
+{% block extra_style %}
+<style>
+  .diag-result{ margin-top:1.25rem; background:#fff; border:1px solid var(--border); border-radius:16px; padding:1.25rem; }
+  .diag-result.hidden-result{ display:none; }
+  .diag-top{ display:flex; align-items:center; gap:.75rem; margin-bottom:.6rem; }
+  .diag-icon{ font-size:1.8rem; }
+  .diag-title{ font-family:'Cairo',sans-serif; font-weight:800; font-size:1.05rem; }
+  .diag-confidence{ font-size:.75rem; color:var(--ink-soft); }
+  .diag-tip{ background: rgba(192,138,78,0.12); color:#8a5f2c; border-radius:12px; padding:.7rem .9rem; font-size:.85rem; line-height:1.7; margin-top:.6rem; }
+  .diag-tip.ok{ background: rgba(44,91,84,0.08); color:var(--teal); }
+  .diag-disclaimer{ font-size:.72rem; color:var(--ink-soft); margin-top:.7rem; line-height:1.6; }
+
+  .alert-item{ display:flex; gap:.9rem; align-items:flex-start; background:#fff; border:1px solid var(--border); border-radius:14px; padding:1rem 1.1rem; margin-bottom:.75rem; }
+  .alert-item.severity-high{ border-right:4px solid var(--danger); }
+  .alert-item.severity-mid{ border-right:4px solid var(--copper); }
+  .alert-item.severity-low{ border-right:4px solid var(--olive); }
+  .alert-icon{ font-size:1.6rem; flex-shrink:0; }
+  .alert-title{ font-family:'Cairo',sans-serif; font-weight:800; font-size:.95rem; margin-bottom:.2rem; }
+  .alert-dist{ font-size:.78rem; color:var(--ink-soft); margin-bottom:.5rem; }
+  .alert-tip{ font-size:.82rem; color:var(--ink); line-height:1.7; }
+
+  .locate-row{ display:flex; align-items:center; gap:.75rem; margin-bottom:1.25rem; flex-wrap:wrap; }
+  .locate-status{ font-size:.8rem; color:var(--ink-soft); }
+</style>
+{% endblock %}
+
+{% block main %}
+<div class="feature-grid cols-2">
+
+  <!-- ================= فحص المحصول بالرؤية الحاسوبية ================= -->
+  <section class="feature-card">
+    <div class="feature-head">
+      <span class="feature-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.4" stroke="currentColor" stroke-width="1.6"/></svg>
+      </span>
+      <div>
+        <h2>🔍 فحص المحصول الفوري</h2>
+        <p>يلتقط عدة لقطات ويحللها فورًا، حتى بدون إنترنت سريع.</p>
+      </div>
+    </div>
+
+    <div class="camera-box">
+      <video id="video" muted playsinline hidden></video>
+      <canvas id="canvas" hidden></canvas>
+      <div class="camera-controls">
+        <button id="startCam" class="btn-primary" type="button">تشغيل الكاميرا</button>
+        <button id="captureBtn" class="btn-primary" type="button" disabled>📸 التقط وحلّل الآن</button>
+      </div>
+      <p class="capture-progress" id="captureProgress" hidden></p>
+      <p class="camera-fallback-note" id="camFallbackNote" hidden>تعذّر تشغيل الكاميرا — اختر وصف الأوراق يدويًا:</p>
+      <div class="choice-row" id="manualRow" style="margin-top:.9rem;" hidden>
+        <button class="choice-btn" data-sample="healthy" type="button">🌿 أوراق خضراء سليمة</button>
+        <button class="choice-btn" data-sample="yellow" type="button">🍂 اصفرار بالأوراق</button>
+        <button class="choice-btn" data-sample="spots" type="button">🕳️ بقع داكنة/ثقوب</button>
+      </div>
+      <div class="offline-badge">⚡ التقاط اللقطات محليًا، والتحليل عبر خادم نَجَلَ</div>
+    </div>
+
+    <div class="diag-result hidden-result" id="diagResult">
+      <div class="diag-top">
+        <span class="diag-icon" id="diagIcon">🌿</span>
+        <div>
+          <div class="diag-title" id="diagTitle">—</div>
+          <div class="diag-confidence" id="diagConfidence">—</div>
+        </div>
+      </div>
+      <div class="diag-tip" id="diagTip">—</div>
+      <p class="diag-disclaimer">فحص أولي فقط، لا يغني عن استشارة مختص.</p>
+    </div>
+  </section>
+
+  <!-- ================= التنبيهات الاستباقية ================= -->
+  <section class="feature-card">
+    <div class="feature-head">
+      <span class="feature-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 3a5 5 0 0 0-5 5v3.5L5 15h14l-2-3.5V8a5 5 0 0 0-5-5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M10 18a2 2 0 0 0 4 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </span>
+      <div>
+        <h2>🚨 تنبيهات المزارع القريبة</h2>
+        <p>إشعار فوري عند رصد آفة قريبة، مع خطوات الوقاية.</p>
+      </div>
+    </div>
+
+    <div class="locate-row">
+      <button class="btn-primary" id="locateBtn" type="button">📍 احسب المسافة الفعلية من موقعي</button>
+      <span class="locate-status" id="locateStatus">حاليًا نعرض مسافات تقريبية تجريبية</span>
+    </div>
+
+    <div id="alertsList">
+      {% for o in alerts %}
+      <div class="alert-item severity-{{ o.severity }}">
+        <span class="alert-icon">{{ o.icon }}</span>
+        <div>
+          <div class="alert-title">تنبيه: تم رصد {{ o.name }} — خطورة {{ o.severity_label }}</div>
+          <div class="alert-dist">📍 على بعد ~{{ '%.1f'|format(o.dist) }} كم من مزرعتك (تقريبي)</div>
+          <div class="alert-tip">{{ o.tip }}</div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="toggle-row">
+      <label class="switch">
+        <input type="checkbox" id="pushToggle" checked>
+        <span class="slider"></span>
+      </label>
+      <span>تفعيل التنبيهات الفورية (Push) على جهازي عند رصد أي آفة قريبة</span>
+    </div>
+  </section>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/camera.js') }}"></script>
+<script>
+const toastEl = document.getElementById('toast');
+function showToast(msg){
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => toastEl.classList.remove('show'), 3200);
+}
+
+/* ============ فحص المحصول: كل التصنيف يُنفَّذ في Python عبر /farmer/diagnose-crop ============ */
+const manualRow = document.getElementById('manualRow');
+const captureProgress = document.getElementById('captureProgress');
+const diagResult = document.getElementById('diagResult');
+const diagIcon = document.getElementById('diagIcon');
+const diagTitle = document.getElementById('diagTitle');
+const diagConfidence = document.getElementById('diagConfidence');
+const diagTip = document.getElementById('diagTip');
+
+function renderDiagnosis(d){
+  diagIcon.textContent = d.icon;
+  diagTitle.textContent = d.title;
+  diagConfidence.textContent = `نسبة ثقة التحليل: ${d.confidence}%`;
+  diagTip.textContent = d.tip;
+  diagTip.className = 'diag-tip ' + (d.tip_class || '');
+  diagResult.classList.remove('hidden-result');
+  diagResult.scrollIntoView({ behavior:'smooth', block:'nearest' });
+}
+
+initCameraFeature({
+  analyzeUrl: {{ url_for('farmer.diagnose_crop')|tojson }},
+  frameCount: 3,
+  onFallback: () => { manualRow.hidden = false; },
+  onProgress: (i, total) => {
+    captureProgress.hidden = false;
+    captureProgress.textContent = `📸 جاري التقاط لقطة ${i} من ${total} لتحسين دقة التحليل...`;
+  },
+  buildPayload: (frames) => ({ frames }),
+  onResult: (data) => {
+    captureProgress.textContent = '✅ تم دمج اللقطات وتحليلها عبر خادم نَجَلَ';
+    renderDiagnosis(data);
+  },
+});
+
+manualRow.addEventListener('click', async (e) => {
+  const btn = e.target.closest('.choice-btn[data-sample]');
+  if(!btn) return;
+  const res = await fetch({{ url_for('farmer.diagnose_crop')|tojson }}, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ sample: btn.dataset.sample }),
+  });
+  renderDiagnosis(await res.json());
+});
+
+/* ============ التنبيهات الاستباقية: الترتيب وحساب المسافة في Python ============ */
+const severityLabel = { high:'حرجة', mid:'متوسطة', low:'منخفضة' };
+
+function renderAlerts(alerts, located){
+  const list = document.getElementById('alertsList');
+  list.innerHTML = alerts.map(o => `
+    <div class="alert-item severity-${o.severity}">
+      <span class="alert-icon">${o.icon}</span>
+      <div>
+        <div class="alert-title">تنبيه: تم رصد ${o.name} — خطورة ${severityLabel[o.severity]}</div>
+        <div class="alert-dist">📍 على بعد ~${o.dist.toFixed(1)} كم من ${located ? 'موقعك الحالي' : 'مزرعتك (تقريبي)'}</div>
+        <div class="alert-tip">${o.tip}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+document.getElementById('locateBtn').addEventListener('click', () => {
+  const status = document.getElementById('locateStatus');
+  if(!navigator.geolocation){
+    status.textContent = 'المتصفح لا يدعم تحديد الموقع، استمرينا بالمسافات التقريبية';
+    return;
+  }
+  status.textContent = 'جاري تحديد موقعك...';
+  navigator.geolocation.getCurrentPosition(
+    async (pos) => {
+      const res = await fetch({{ url_for('farmer.pest_alerts')|tojson }}, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ lat: pos.coords.latitude, lon: pos.coords.longitude }),
+      });
+      const { alerts, located } = await res.json();
+      renderAlerts(alerts, located);
+      status.textContent = 'تم حساب المسافات الفعلية من موقعك ✅';
+    },
+    () => { status.textContent = 'ما قدرنا نوصل لموقعك، استمرينا بالمسافات التقريبية'; }
+  );
+});
+
+const pushToggle = document.getElementById('pushToggle');
+pushToggle.addEventListener('change', () => {
+  showToast(pushToggle.checked ? '✅ تم تفعيل التنبيهات الفورية' : 'تم إيقاف التنبيهات الفورية');
+});
+
+setTimeout(() => {
+  if(pushToggle.checked){
+    showToast('🔴 تنبيه جديد: تم رصد سوسة النخيل الحمراء بالقرب من منطقتك');
+  }
+}, 2500);
+</script>
+{% endblock %}
