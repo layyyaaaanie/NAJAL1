@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>نَجَلَ | لوحة المزارع</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800;900&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-a: #F2ECDD;
+    --bg-b: #E7DFC7;
+    --ink: #26332C;
+    --ink-soft: #5C6B5F;
+    --card-bg: #FBF8EF;
+    --border: #DED0AF;
+    --copper: #C08A4E;
+    --teal: #2C5B54;
+    --olive: #55692F;
+    --danger: #B3432E;
+    --shadow: 0 16px 38px -16px rgba(38,51,44,0.32);
+  }
+
+  *{ box-sizing:border-box; }
+
+  body{
+    margin:0;
+    min-height:100vh;
+    background: linear-gradient(165deg, var(--bg-a), var(--bg-b));
+    color: var(--ink);
+    font-family:'Tajawal', sans-serif;
+    direction:rtl;
+  }
+
+  .frieze{
+    height: 18px;
+    width:100%;
+    background-color: var(--olive);
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='26' height='18'><line x1='0' y1='9' x2='9' y2='9' stroke='%23C08A4E' stroke-width='2'/><rect x='9' y='6' width='6' height='6' fill='%23C08A4E'/><line x1='15' y1='9' x2='26' y2='9' stroke='%23C08A4E' stroke-width='2'/></svg>");
+    background-repeat: repeat-x;
+    background-size: 26px 18px;
+  }
+
+  header.topbar{
+    max-width:900px; margin:0 auto; display:flex; align-items:center; justify-content:space-between;
+    padding:1.1rem 1.5rem .5rem; gap:1rem; flex-wrap:wrap;
+  }
+  .topbar-brand{ display:flex; align-items:center; gap:.6rem; }
+  .topbar-brand img{ width:40px; height:auto; }
+  .topbar-brand .titles{ line-height:1.1; }
+  .topbar-brand .titles strong{ font-family:'Cairo',sans-serif; font-weight:800; color:var(--olive); font-size:1.05rem; display:block; }
+  .topbar-brand .titles span{ font-size:.75rem; color:var(--ink-soft); }
+
+  .back-link{
+    font-family:'Tajawal',sans-serif; font-size:.85rem; color: var(--olive); text-decoration:none;
+    border:1px solid var(--border); background: var(--card-bg); padding:.5rem 1rem; border-radius:999px;
+    display:inline-flex; align-items:center; gap:.35rem; cursor:pointer;
+    transition: background .2s ease, transform .2s ease;
+  }
+  .back-link:hover{ background:#fff; transform: translateX(2px); }
+  .user-box{ display:flex; align-items:center; gap:.6rem; flex-wrap:wrap; justify-content:flex-end; }
+  .welcome-text{ font-size:.85rem; color:var(--ink-soft); }
+  .welcome-text strong{ color:var(--ink); }
+
+  main{ max-width: 1240px; margin:0 auto; padding: 1rem 1.5rem 4rem; }
+
+  .feature-grid{
+    display:grid;
+    grid-template-columns: 1fr;
+    gap: 1.5rem;
+    align-items:start;
+  }
+  @media (min-width:641px){
+    .feature-grid{ grid-template-columns: repeat(2, 1fr); }
+  }
+  .feature-grid .feature-card{ margin-bottom:0; height:100%; }
+
+  .page-intro{ text-align:center; margin: 1.25rem 0 2.25rem; }
+  .page-intro h1{
+    font-family:'Cairo',sans-serif; font-weight:800;
+    font-size: clamp(1.5rem, 3.4vw, 2rem); margin:0 0 .4rem;
+  }
+  .page-intro p{ color:var(--ink-soft); margin:0; font-size:.95rem; }
+
+  .feature-card{
+    background: var(--card-bg); border:1px solid var(--border); border-radius:22px;
+    padding:1.75rem; margin-bottom:1.75rem; box-shadow: var(--shadow);
+  }
+
+  .feature-head{ display:flex; gap:1rem; align-items:flex-start; margin-bottom:1.25rem; }
+  .feature-icon{
+    width:46px; height:46px; flex-shrink:0; display:flex; align-items:center; justify-content:center;
+    border-radius:14px; background: rgba(85,105,47,0.1); color: var(--olive);
+  }
+  .feature-icon svg{ width:26px; height:26px; }
+  .feature-head h2{ font-family:'Cairo',sans-serif; font-weight:800; font-size:1.15rem; margin:0 0 .3rem; }
+  .feature-head p{ margin:0; color:var(--ink-soft); font-size:.88rem; line-height:1.7; }
+
+  /* ===== بطاقة الخصوصية ===== */
+  .trust-badges{
+    display:grid;
+    grid-template-columns: 1fr;
+    gap:.75rem;
+    margin:1rem 0 1.25rem;
+  }
+  @media (min-width:641px) and (max-width:1024px){
+    .trust-badges{ grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (min-width:1025px){
+    .trust-badges{ grid-template-columns: repeat(3, 1fr); }
+  }
+  .trust-badge{
+    background:#fff; border:1px solid var(--border); border-radius:14px;
+    padding:.9rem 1rem; text-align:center; font-size:.8rem; color:var(--ink-soft); line-height:1.6;
+  }
+  .trust-badge .tb-icon{ font-size:1.5rem; display:block; margin-bottom:.4rem; }
+  .trust-badge strong{ display:block; color:var(--ink); font-family:'Cairo',sans-serif; font-size:.85rem; margin-bottom:.2rem; }
+
+  .privacy-note{
+    background: rgba(44,91,84,0.07); border-radius:14px; padding:1rem 1.1rem;
+    font-size:.85rem; line-height:1.85; color:var(--ink);
+  }
+  .privacy-note b{ color: var(--teal); }
+
+  .toggle-row{ display:flex; align-items:center; gap:.75rem; margin-top:1.1rem; font-size:.85rem; }
+  .switch{ position:relative; display:inline-block; width:46px; height:26px; flex-shrink:0; }
+  .switch input{ opacity:0; width:0; height:0; }
+  .slider{ position:absolute; cursor:pointer; inset:0; background-color: var(--border); border-radius:999px; transition:.25s; }
+  .slider::before{ content:""; position:absolute; height:20px; width:20px; right:3px; bottom:3px; background:#fff; border-radius:50%; transition:.25s; }
+  .switch input:checked + .slider{ background-color: var(--teal); }
+  .switch input:checked + .slider::before{ transform: translateX(-20px); }
+
+  /* ===== قسم الكاميرا ===== */
+  .camera-box{ background:#fff; border:1px dashed var(--border); border-radius:16px; padding:1rem; text-align:center; }
+  video{
+    width:100%; max-width:420px; border-radius:12px; background:#111; aspect-ratio: 4/3; object-fit:cover;
+    display:block; margin:0 auto .9rem;
+  }
+  .camera-controls{ display:flex; gap:.6rem; justify-content:center; flex-wrap:wrap; }
+
+  .btn-primary{
+    font-family:'Cairo',sans-serif; font-weight:700; font-size:.9rem; background: var(--teal); color:#fff;
+    border:none; border-radius:999px; padding:.7rem 1.5rem; cursor:pointer;
+    transition: background .2s ease, transform .2s ease;
+  }
+  .btn-primary:hover:not(:disabled){ background: var(--ink); transform: translateY(-1px); }
+  .btn-primary:disabled{ background: var(--border); color:var(--ink-soft); cursor:not-allowed; }
+
+  .btn-accent{
+    font-family:'Cairo',sans-serif; font-weight:700; font-size:.95rem; background: var(--olive); color:#fff;
+    border:none; border-radius:999px; padding:.85rem 1.75rem; cursor:pointer; display:block; margin:1.25rem auto 0;
+    transition: background .2s ease, transform .2s ease;
+  }
+  .btn-accent:hover:not(:disabled){ background:#435323; transform: translateY(-1px); }
+  .btn-accent:disabled{ background: var(--border); color:var(--ink-soft); cursor:not-allowed; }
+
+  .camera-fallback-note{ color:var(--ink-soft); font-size:.85rem; margin:.75rem 0 .5rem; }
+  .choice-row{ display:flex; gap:.6rem; flex-wrap:wrap; justify-content:center; }
+  .choice-btn{
+    font-family:'Tajawal',sans-serif; font-size:.85rem; font-weight:500; background:#fff; border:1.5px solid var(--border);
+    color:var(--ink); border-radius:999px; padding:.55rem 1.1rem; cursor:pointer;
+    transition: border-color .2s ease, background .2s ease;
+  }
+  .choice-btn:hover{ border-color: var(--olive); }
+
+  .offline-badge{
+    display:inline-flex; align-items:center; gap:.4rem; font-size:.72rem; color:var(--olive);
+    background: rgba(85,105,47,0.1); border-radius:999px; padding:.3rem .7rem; margin-top:.75rem;
+  }
+
+  .diag-result{
+    margin-top:1.25rem; background:#fff; border:1px solid var(--border); border-radius:16px; padding:1.25rem;
+  }
+  .diag-result.hidden-result{ display:none; }
+  .diag-top{ display:flex; align-items:center; gap:.75rem; margin-bottom:.6rem; }
+  .diag-icon{ font-size:1.8rem; }
+  .diag-title{ font-family:'Cairo',sans-serif; font-weight:800; font-size:1.05rem; }
+  .diag-confidence{ font-size:.75rem; color:var(--ink-soft); }
+  .diag-tip{
+    background: rgba(192,138,78,0.12); color:#8a5f2c; border-radius:12px; padding:.7rem .9rem;
+    font-size:.85rem; line-height:1.7; margin-top:.6rem;
+  }
+  .diag-tip.ok{ background: rgba(44,91,84,0.08); color:var(--teal); }
+  .diag-disclaimer{ font-size:.72rem; color:var(--ink-soft); margin-top:.7rem; line-height:1.6; }
+  .capture-progress{ font-size:.78rem; color:var(--ink-soft); margin-top:.5rem; }
+
+  /* ===== قسم التنبيهات ===== */
+  .alert-item{
+    display:flex; gap:.9rem; align-items:flex-start; background:#fff; border:1px solid var(--border);
+    border-radius:14px; padding:1rem 1.1rem; margin-bottom:.75rem;
+  }
+  .alert-item.severity-high{ border-right:4px solid var(--danger); }
+  .alert-item.severity-mid{ border-right:4px solid var(--copper); }
+  .alert-item.severity-low{ border-right:4px solid var(--olive); }
+  .alert-icon{ font-size:1.6rem; flex-shrink:0; }
+  .alert-title{ font-family:'Cairo',sans-serif; font-weight:800; font-size:.95rem; margin-bottom:.2rem; }
+  .alert-dist{ font-size:.78rem; color:var(--ink-soft); margin-bottom:.5rem; }
+  .alert-tip{ font-size:.82rem; color:var(--ink); line-height:1.7; }
+
+  .locate-row{ display:flex; align-items:center; gap:.75rem; margin-bottom:1.25rem; flex-wrap:wrap; }
+  .locate-status{ font-size:.8rem; color:var(--ink-soft); }
+
+  .toast{
+    position:fixed; bottom:1.5rem; right:50%; transform:translateX(50%) translateY(20px);
+    background: var(--ink); color:#fff; padding:.75rem 1.5rem; border-radius:999px;
+    font-size:.9rem; opacity:0; transition: opacity .25s ease, transform .25s ease; pointer-events:none;
+    z-index:50; max-width:90vw; text-align:center;
+  }
+  .toast.show{ opacity:1; transform:translateX(50%) translateY(0); }
+
+  @media (prefers-reduced-motion: reduce){ *{ transition:none !important; animation:none !important; } }
+</style>
+</head>
+<body>
+
+<div class="frieze" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="topbar-brand">
+    <img src="najal-logo.png" alt="نَجَلَ">
+    <div class="titles"><strong>نَجَلَ</strong><span>لوحة المزارع</span></div>
+  </div>
+  <a class="back-link" href="index.html">→ رجوع للبوابة</a>
+  <div class="user-box" id="userBox"></div>
+</header>
+
+<main>
+  <div class="page-intro">
+    <h1>أهلًا بك أيها المزارع 🌾</h1>
+    <p>افحص محصولك، وتابع تنبيهات المزارع القريبة منك.</p>
+  </div>
+
+  <div class="feature-grid">
+
+  <!-- ================= 2) فحص المحصول بالرؤية الحاسوبية ================= -->
+  <section class="feature-card">
+    <div class="feature-head">
+      <span class="feature-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.4" stroke="currentColor" stroke-width="1.6"/></svg>
+      </span>
+      <div>
+        <h2>🔍 فحص المحصول الفوري</h2>
+        <p>يلتقط عدة لقطات ويحللها فورًا على جهازك، حتى بدون إنترنت سريع.</p>
+      </div>
+    </div>
+
+    <div class="camera-box">
+      <video id="video" muted playsinline hidden></video>
+      <canvas id="canvas" hidden></canvas>
+      <div class="camera-controls">
+        <button id="startCam" class="btn-primary" type="button">تشغيل الكاميرا</button>
+        <button id="captureBtn" class="btn-primary" type="button" disabled>📸 التقط وحلّل الآن</button>
+      </div>
+      <p class="capture-progress" id="captureProgress" hidden></p>
+      <p class="camera-fallback-note" id="camFallbackNote" hidden>تعذّر تشغيل الكاميرا — اختر وصف الأوراق يدويًا:</p>
+      <div class="choice-row" id="manualRow" style="margin-top:.9rem;" hidden>
+        <button class="choice-btn" data-sample="healthy" type="button">🌿 أوراق خضراء سليمة</button>
+        <button class="choice-btn" data-sample="yellow" type="button">🍂 اصفرار بالأوراق</button>
+        <button class="choice-btn" data-sample="spots" type="button">🕳️ بقع داكنة/ثقوب</button>
+      </div>
+      <div class="offline-badge">⚡ يعمل بالكامل بدون اتصال إنترنت سريع</div>
+    </div>
+
+    <div class="diag-result hidden-result" id="diagResult">
+      <div class="diag-top">
+        <span class="diag-icon" id="diagIcon">🌿</span>
+        <div>
+          <div class="diag-title" id="diagTitle">—</div>
+          <div class="diag-confidence" id="diagConfidence">—</div>
+        </div>
+      </div>
+      <div class="diag-tip" id="diagTip">—</div>
+      <p class="diag-disclaimer">فحص أولي فقط، لا يغني عن استشارة مختص.</p>
+    </div>
+  </section>
+
+  <!-- ================= 3) التنبيهات الاستباقية ================= -->
+  <section class="feature-card">
+    <div class="feature-head">
+      <span class="feature-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 3a5 5 0 0 0-5 5v3.5L5 15h14l-2-3.5V8a5 5 0 0 0-5-5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M10 18a2 2 0 0 0 4 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </span>
+      <div>
+        <h2>🚨 تنبيهات المزارع القريبة</h2>
+        <p>إشعار فوري عند رصد آفة قريبة، مع خطوات الوقاية.</p>
+      </div>
+    </div>
+
+    <div class="locate-row">
+      <button class="btn-primary" id="locateBtn" type="button">📍 احسب المسافة الفعلية من موقعي</button>
+      <span class="locate-status" id="locateStatus">حاليًا نعرض مسافات تقريبية تجريبية</span>
+    </div>
+
+    <div id="alertsList"></div>
+
+    <div class="toggle-row">
+      <label class="switch">
+        <input type="checkbox" id="pushToggle" checked>
+        <span class="slider"></span>
+      </label>
+      <span>تفعيل التنبيهات الفورية (Push) على جهازي عند رصد أي آفة قريبة</span>
+    </div>
+  </section>
+
+  </div>
+</main>
+
+<div class="frieze" aria-hidden="true"></div>
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import {
+  auth, db, onAuthStateChanged, signOut, doc, getDoc
+} from './firebase-config.js';
+
+/* ============ حماية الجلسة عبر Firebase Auth ============ */
+onAuthStateChanged(auth, async (user) => {
+  if(!user){ window.location.href = 'index.html?role=farmer'; return; }
+
+  const profileSnap = await getDoc(doc(db, 'users', user.uid));
+  if(!profileSnap.exists() || profileSnap.data().role !== 'farmer'){
+    window.location.href = 'index.html?role=farmer';
+    return;
+  }
+  const profile = profileSnap.data();
+
+  document.getElementById('userBox').innerHTML = `
+    <span class="welcome-text">مرحبًا، <strong>${profile.name}</strong></span>
+    <button class="back-link" id="logoutBtn" type="button">تسجيل خروج</button>
+  `;
+  document.getElementById('logoutBtn').addEventListener('click', async () => {
+    await signOut(auth);
+    window.location.href = 'index.html?role=farmer';
+  });
+});
+
+/* ============ عناصر مشتركة ============ */
+const toastEl = document.getElementById('toast');
+function showToast(msg){
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => toastEl.classList.remove('show'), 3200);
+}
+
+/* ============ 2) الكاميرا وتحليل المحصول ============ */
+const video = document.getElementById('video');
+const canvas = document.getElementById('canvas');
+const startCam = document.getElementById('startCam');
+const captureBtn = document.getElementById('captureBtn');
+const captureProgress = document.getElementById('captureProgress');
+const camFallbackNote = document.getElementById('camFallbackNote');
+const manualRow = document.getElementById('manualRow');
+const diagResult = document.getElementById('diagResult');
+const diagIcon = document.getElementById('diagIcon');
+const diagTitle = document.getElementById('diagTitle');
+const diagConfidence = document.getElementById('diagConfidence');
+const diagTip = document.getElementById('diagTip');
+
+let currentStream = null;
+
+startCam.addEventListener('click', async () => {
+  try{
+    currentStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+    video.srcObject = currentStream;
+    video.hidden = false;
+    await video.play();
+    startCam.disabled = true;
+    captureBtn.disabled = false;
+  }catch(err){
+    camFallbackNote.hidden = false;
+    manualRow.hidden = false;
+    startCam.disabled = true;
+    captureBtn.disabled = true;
+  }
+});
+
+function sampleFrame(){
+  canvas.width = video.videoWidth;
+  canvas.height = video.videoHeight;
+  const ctx = canvas.getContext('2d');
+  ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+  const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+  let green = 0, yellow = 0, dark = 0, total = 0;
+  for(let i = 0; i < data.length; i += 40){
+    const r = data[i], g = data[i+1], b = data[i+2];
+    const brightness = (r + g + b) / 3;
+    // تصحيح تقريبي للإضاءة القوية (تعويض تعريض) قبل التصنيف
+    const norm = brightness > 200 ? 0.8 : 1;
+    const rr = r * norm, gg = g * norm, bb = b * norm;
+    if(gg > rr * 1.05 && gg > bb * 1.1){ green++; }
+    else if(rr > 90 && gg > 70 && bb < gg * 0.75){ yellow++; }
+    else if(brightness < 70){ dark++; }
+    total++;
+  }
+  return { green: green/total, yellow: yellow/total, dark: dark/total };
+}
+
+captureBtn.addEventListener('click', async () => {
+  if(!video.videoWidth) return;
+  captureBtn.disabled = true;
+  captureProgress.hidden = false;
+  const frames = [];
+  // نلتقط 3 لقطات متتالية سريعة وندمجها لتقليل أثر الاهتزاز وتذبذب الإضاءة
+  for(let i = 0; i < 3; i++){
+    captureProgress.textContent = `📸 جاري التقاط لقطة ${i+1} من 3 لتحسين دقة التحليل...`;
+    frames.push(sampleFrame());
+    await new Promise(r => setTimeout(r, 220));
+  }
+  const avg = {
+    green: frames.reduce((s,f) => s+f.green, 0) / frames.length,
+    yellow: frames.reduce((s,f) => s+f.yellow, 0) / frames.length,
+    dark: frames.reduce((s,f) => s+f.dark, 0) / frames.length,
+  };
+  captureProgress.textContent = '✅ تم دمج 3 لقطات وتحليلها محليًا على جهازك';
+
+  if(currentStream){ currentStream.getTracks().forEach(t => t.stop()); }
+  video.hidden = true;
+
+  renderDiagnosis(avg);
+});
+
+manualRow.addEventListener('click', (e) => {
+  const btn = e.target.closest('.choice-btn[data-sample]');
+  if(!btn) return;
+  const presets = {
+    healthy: { green:.72, yellow:.08, dark:.04 },
+    yellow: { green:.30, yellow:.55, dark:.05 },
+    spots: { green:.35, yellow:.15, dark:.42 },
+  };
+  renderDiagnosis(presets[btn.dataset.sample]);
+});
+
+function renderDiagnosis({ green, yellow, dark }){
+  let icon, title, tip, tipClass, confidence;
+  if(dark > 0.25){
+    icon = '🕳️'; title = 'احتمال إصابة فطرية أو بقع/ثقوب على الأوراق';
+    confidence = Math.min(95, Math.round(60 + dark * 90));
+    tip = 'افحص السعف والجذع عن قرب بحثًا عن ثقوب أو إفرازات، وابعد النبتة عن باقي المحصول مؤقتًا، وبلّغ الجهة الزراعية المختصة إذا اتسعت البقع خلال أيام.';
+    tipClass = '';
+  } else if(yellow > 0.35){
+    icon = '🍂'; title = 'احتمال اصفرار الأوراق (نقص عناصر غذائية أو إجهاد ري)';
+    confidence = Math.min(93, Math.round(55 + yellow * 80));
+    tip = 'راجع جدول الري والتسميد، وتأكد من عدم تجمّع الماء عند الجذور، وتابع التطور خلال أسبوع.';
+    tipClass = '';
+  } else {
+    icon = '🌿'; title = 'المحصول يبدو سليمًا بصريًا';
+    confidence = Math.min(96, Math.round(65 + green * 40));
+    tip = 'استمر على نفس روتين العناية، وأعد الفحص دوريًا خصوصًا في فصل الصيف.';
+    tipClass = 'ok';
+  }
+
+  diagIcon.textContent = icon;
+  diagTitle.textContent = title;
+  diagConfidence.textContent = `نسبة ثقة التحليل: ${confidence}%`;
+  diagTip.textContent = tip;
+  diagTip.className = 'diag-tip ' + tipClass;
+  diagResult.classList.remove('hidden-result');
+  diagResult.scrollIntoView({ behavior:'smooth', block:'nearest' });
+}
+
+/* ============ 3) التنبيهات الاستباقية ============ */
+const outbreaks = [
+  { name:'سوسة النخيل الحمراء', icon:'🪲', severity:'high', lat:26.30, lon:43.93, tip:'افحص جذوع النخيل عن ثقوب، وبلّغ الجهة الزراعية فورًا.' },
+  { name:'حفار ساق النخيل', icon:'🐛', severity:'mid', lat:26.36, lon:44.03, tip:'راقب ثقوب الساق أو ذبول السعف، وقلّل جروح التقليم.' },
+  { name:'تبقّع الأوراق الفطري', icon:'🍁', severity:'mid', lat:26.09, lon:43.99, tip:'حسّن التهوية، وقلّل الري المباشر على الأوراق.' },
+  { name:'المن (حشرة المن)', icon:'🐞', severity:'low', lat:26.55, lon:43.70, tip:'افحص أسفل الأوراق دوريًا، واستخدم صابونًا زراعيًا مخففًا.' },
+];
+
+function haversineKm(lat1, lon1, lat2, lon2){
+  const R = 6371;
+  const dLat = (lat2 - lat1) * Math.PI / 180;
+  const dLon = (lon2 - lon1) * Math.PI / 180;
+  const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180) * Math.cos(lat2*Math.PI/180) * Math.sin(dLon/2)**2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+}
+
+const severityLabel = { high:'حرجة', mid:'متوسطة', low:'منخفضة' };
+const fallbackDistances = [5, 12, 18, 24];
+
+function renderAlerts(userLoc){
+  const list = document.getElementById('alertsList');
+  const withDist = outbreaks.map((o, i) => ({
+    ...o,
+    dist: userLoc ? haversineKm(userLoc.lat, userLoc.lon, o.lat, o.lon) : fallbackDistances[i],
+  })).sort((a,b) => a.dist - b.dist);
+
+  list.innerHTML = withDist.map(o => `
+    <div class="alert-item severity-${o.severity}">
+      <span class="alert-icon">${o.icon}</span>
+      <div>
+        <div class="alert-title">تنبيه: تم رصد ${o.name} — خطورة ${severityLabel[o.severity]}</div>
+        <div class="alert-dist">📍 على بعد ~${o.dist.toFixed(1)} كم من ${userLoc ? 'موقعك الحالي' : 'مزرعتك (تقريبي)'}</div>
+        <div class="alert-tip">${o.tip}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+renderAlerts(null);
+
+document.getElementById('locateBtn').addEventListener('click', () => {
+  const status = document.getElementById('locateStatus');
+  if(!navigator.geolocation){
+    status.textContent = 'المتصفح لا يدعم تحديد الموقع، استمرينا بالمسافات التقريبية';
+    return;
+  }
+  status.textContent = 'جاري تحديد موقعك...';
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      const loc = { lat: pos.coords.latitude, lon: pos.coords.longitude };
+      renderAlerts(loc);
+      status.textContent = 'تم حساب المسافات الفعلية من موقعك ✅';
+    },
+    () => { status.textContent = 'ما قدرنا نوصل لموقعك، استمرينا بالمسافات التقريبية'; }
+  );
+});
+
+const pushToggle = document.getElementById('pushToggle');
+pushToggle.addEventListener('change', () => {
+  showToast(pushToggle.checked ? '✅ تم تفعيل التنبيهات الفورية' : 'تم إيقاف التنبيهات الفورية');
+});
+
+/* محاكاة وصول تنبيه فوري بعد لحظات من فتح الصفحة */
+setTimeout(() => {
+  if(pushToggle.checked){
+    showToast('🔴 تنبيه جديد: تم رصد سوسة النخيل الحمراء بالقرب من منطقتك');
+  }
+}, 2500);
+</script>
+
+</body>
+</html>

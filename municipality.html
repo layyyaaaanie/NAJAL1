@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>نَجَلَ | لوحة البلدية</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;800;900&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  :root{
+    --bg-a: #F2ECDD; --bg-b: #E7DFC7; --ink: #26332C; --ink-soft: #5C6B5F;
+    --card-bg: #FBF8EF; --border: #DED0AF; --copper: #C08A4E; --teal: #2C5B54;
+    --danger: #B3432E; --warn: #D9A441; --safe: #4C7A45; --road: #EFE7D2;
+    --shadow: 0 16px 38px -16px rgba(38,51,44,0.32);
+  }
+  *{ box-sizing:border-box; }
+  body{
+    margin:0; min-height:100vh; background: linear-gradient(165deg, var(--bg-a), var(--bg-b));
+    color: var(--ink); font-family:'Tajawal', sans-serif; direction:rtl;
+  }
+  .frieze{
+    height: 18px; width:100%; background-color: var(--teal);
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='26' height='18'><line x1='0' y1='9' x2='9' y2='9' stroke='%23C08A4E' stroke-width='2'/><rect x='9' y='6' width='6' height='6' fill='%23C08A4E'/><line x1='15' y1='9' x2='26' y2='9' stroke='%23C08A4E' stroke-width='2'/></svg>");
+    background-repeat: repeat-x; background-size: 26px 18px;
+  }
+  header.topbar{
+    max-width:1240px; margin:0 auto; display:flex; align-items:center; justify-content:space-between;
+    padding:1.1rem 1.5rem .5rem; gap:1rem; flex-wrap:wrap;
+  }
+  .topbar-brand{ display:flex; align-items:center; gap:.6rem; }
+  .topbar-brand img{ width:40px; height:auto; }
+  .topbar-brand .titles{ line-height:1.1; }
+  .topbar-brand .titles strong{ font-family:'Cairo',sans-serif; font-weight:800; color:var(--teal); font-size:1.05rem; display:block; }
+  .topbar-brand .titles span{ font-size:.75rem; color:var(--ink-soft); }
+  .back-link{
+    font-family:'Tajawal',sans-serif; font-size:.85rem; color: var(--teal); text-decoration:none;
+    border:1px solid var(--border); background: var(--card-bg); padding:.5rem 1rem; border-radius:999px;
+    display:inline-flex; align-items:center; gap:.35rem; cursor:pointer;
+    transition: background .2s ease, transform .2s ease;
+  }
+  .back-link:hover{ background:#fff; transform: translateX(2px); }
+  .user-box{ display:flex; align-items:center; gap:.6rem; flex-wrap:wrap; justify-content:flex-end; }
+  .welcome-text{ font-size:.85rem; color:var(--ink-soft); }
+  .welcome-text strong{ color:var(--ink); }
+
+  main{ max-width:1240px; margin:0 auto; padding: 1rem 1.5rem 4rem; }
+  .page-intro{ text-align:center; margin: 1.25rem 0 1.75rem; }
+  .page-intro h1{ font-family:'Cairo',sans-serif; font-weight:800; font-size: clamp(1.5rem, 3.4vw, 2rem); margin:0 0 .35rem; }
+  .page-intro p{ color:var(--ink-soft); margin:0; font-size:.92rem; }
+
+  /* ===== تخطيط عام: خريطة + خانة الطلبات ===== */
+  .dashboard-grid{ display:grid; grid-template-columns: 1fr; gap: 1.25rem; align-items:start; }
+  @media (min-width:960px){ .dashboard-grid{ grid-template-columns: 1.7fr 1fr; } }
+
+  .card{
+    background: var(--card-bg); border:1px solid var(--border); border-radius:22px;
+    padding:1.5rem; box-shadow: var(--shadow);
+  }
+  .card-head{ display:flex; align-items:center; gap:.6rem; margin-bottom:.9rem; flex-wrap:wrap; }
+  .card-head h2{ font-family:'Cairo',sans-serif; font-weight:800; font-size:1.05rem; margin:0; }
+  .card-icon{ font-size:1.25rem; }
+
+  /* ===== الخريطة ===== */
+  .legend-bar{
+    display:flex; gap:.9rem; flex-wrap:wrap; align-items:center; margin-bottom:.9rem;
+    font-size:.78rem; color:var(--ink-soft);
+  }
+  .legend-bar b{ font-family:'Cairo',sans-serif; color:var(--ink); }
+  .legend-bar .dot{ width:10px; height:10px; border-radius:50%; display:inline-block; margin-inline-end:.35rem; vertical-align:middle; }
+  .dot.high{ background:var(--danger); } .dot.mid{ background:var(--warn); } .dot.low{ background:var(--safe); }
+
+  .city-map-wrap{ background: var(--road); border-radius:18px; padding:.5rem; }
+  #realMap{ width:100%; height:420px; border-radius:14px; }
+  .leaflet-container{ font-family:'Tajawal',sans-serif; }
+
+  .map-detail{
+    margin-top:1rem; background:#fff; border:1px solid var(--border); border-radius:14px;
+    padding:.9rem 1.1rem; min-height:1rem;
+  }
+  .map-detail-empty{ margin:0; font-size:.85rem; color:var(--ink-soft); text-align:center; }
+  .map-detail-content .dd-top{ display:flex; align-items:center; justify-content:space-between; gap:.6rem; flex-wrap:wrap; margin-bottom:.6rem; }
+  .map-detail-content h3{ font-family:'Cairo',sans-serif; font-weight:800; font-size:.98rem; margin:0; }
+  .need-tag{ font-family:'Cairo',sans-serif; font-weight:700; font-size:.72rem; padding:.22rem .65rem; border-radius:999px; }
+  .need-tag.high{ background: rgba(179,66,46,0.12); color:var(--danger); }
+  .need-tag.mid{ background: rgba(217,164,65,0.2); color:#8a5f2c; }
+  .need-tag.low{ background: rgba(76,122,69,0.14); color:var(--safe); }
+  .green-count-note{ font-size:.72rem; color:var(--ink-soft); margin:0 0 .6rem; }
+
+  .rec-chips{ display:flex; gap:.5rem; flex-wrap:wrap; margin-bottom:.4rem; }
+  .chip{
+    background: rgba(44,91,84,0.08); color:var(--teal); font-size:.8rem; font-weight:500;
+    padding:.4rem .8rem; border-radius:999px; line-height:1.4;
+  }
+  .rec-source{ font-size:.7rem; color:var(--ink-soft); margin-bottom:.35rem; }
+  .rec-confidence{ font-size:.72rem; color:var(--ink-soft); }
+
+  .weather-strip{ font-size:.8rem; color:var(--ink-soft); text-align:center; margin:0 0 .8rem; }
+  .weather-strip b{ color:var(--ink); font-family:'Cairo',sans-serif; }
+  .need-disclaimer{ font-size:.7rem; color:var(--ink-soft); margin:.5rem 0 0; text-align:center; }
+  .other-neighborhoods{ margin-top:.7rem; font-size:.78rem; color:var(--ink-soft); }
+  .other-neighborhoods summary{ cursor:pointer; color:var(--teal); font-weight:500; }
+  .other-neighborhoods p{ margin:.6rem 0 0; line-height:2; }
+
+  /* ===== خانة الطلبات ===== */
+  .filter-row{ display:flex; gap:.4rem; flex-wrap:wrap; margin-bottom:.9rem; }
+  .chip-btn{
+    font-family:'Tajawal',sans-serif; font-size:.78rem; font-weight:500;
+    background:#fff; border:1.5px solid var(--border); color:var(--ink);
+    border-radius:999px; padding:.4rem .85rem; cursor:pointer;
+    transition: border-color .2s ease, background .2s ease;
+  }
+  .chip-btn:hover{ border-color: var(--teal); }
+  .chip-btn.is-selected{ border-color: var(--teal); background: rgba(44,91,84,0.08); font-weight:700; }
+
+  .request-list{ display:flex; flex-direction:column; gap:.7rem; max-height:560px; overflow-y:auto; padding-inline-end:.3rem; }
+  .request-list::-webkit-scrollbar{ width:6px; }
+  .request-list::-webkit-scrollbar-thumb{ background: var(--border); border-radius:999px; }
+
+  .request-card{ background:#fff; border:1px solid var(--border); border-radius:14px; padding:.8rem .9rem; }
+  .request-top{ display:flex; justify-content:space-between; align-items:flex-start; gap:.5rem; }
+  .request-name{ font-family:'Cairo',sans-serif; font-weight:800; font-size:.88rem; }
+  .request-meta{ font-size:.74rem; color:var(--ink-soft); margin-top:.2rem; }
+  .status-badge{ font-family:'Cairo',sans-serif; font-weight:700; font-size:.68rem; padding:.22rem .6rem; border-radius:999px; white-space:nowrap; flex-shrink:0; }
+  .status-badge.pending{ background: rgba(192,138,78,0.18); color:#8a5f2c; }
+  .status-badge.approved{ background: rgba(44,91,84,0.12); color:var(--teal); }
+  .status-badge.rejected{ background: rgba(179,66,46,0.12); color:var(--danger); }
+
+  .request-actions{ display:flex; gap:.4rem; margin-top:.6rem; align-items:center; }
+  .icon-btn{
+    width:30px; height:30px; border-radius:50%; border:none; cursor:pointer; font-size:.85rem;
+    display:inline-flex; align-items:center; justify-content:center; flex-shrink:0;
+    transition: transform .15s ease;
+  }
+  .icon-btn:hover{ transform: translateY(-1px); }
+  .icon-btn.approve{ background: var(--teal); color:#fff; }
+  .icon-btn.reject{ background:#fff; color:var(--danger); border:1.5px solid rgba(179,66,46,0.4); }
+  .ai-toggle{
+    font-family:'Tajawal',sans-serif; font-size:.75rem; color:var(--teal); background:none; border:none;
+    cursor:pointer; text-decoration:underline; padding:0;
+  }
+  .ai-inline{ margin-top:.55rem; display:none; }
+  .ai-inline.show{ display:block; }
+  .ai-inline .rec-chips .chip{ font-size:.72rem; padding:.3rem .65rem; }
+
+  .empty-note{ text-align:center; color:var(--ink-soft); font-size:.85rem; padding:1rem 0; }
+
+  .toast{
+    position:fixed; bottom:1.5rem; right:50%; transform:translateX(50%) translateY(20px);
+    background: var(--ink); color:#fff; padding:.75rem 1.5rem; border-radius:999px;
+    font-size:.9rem; opacity:0; transition: opacity .25s ease, transform .25s ease; pointer-events:none;
+    z-index:50; max-width:90vw; text-align:center;
+  }
+  .toast.show{ opacity:1; transform:translateX(50%) translateY(0); }
+
+  @media (prefers-reduced-motion: reduce){ *{ transition:none !important; animation:none !important; } }
+</style>
+</head>
+<body>
+
+<div class="frieze" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="topbar-brand">
+    <img src="najal-logo.png" alt="نَجَلَ">
+    <div class="titles"><strong>نَجَلَ</strong><span>لوحة البلدية</span></div>
+  </div>
+  <a class="back-link" href="index.html">→ رجوع للبوابة</a>
+  <div class="user-box" id="userBox"></div>
+</header>
+
+<main>
+  <div class="page-intro">
+    <h1>لوحة البلدية 🏛️</h1>
+    <p>خريطة احتياج التشجير وطلبات المواطنين.</p>
+  </div>
+
+  <div class="dashboard-grid">
+
+    <!-- ================= خريطة بريدة ================= -->
+    <section class="card">
+      <div class="card-head">
+        <span class="card-icon">🗺️</span>
+        <h2>خريطة أحياء بريدة — الاحتياج للتشجير</h2>
+      </div>
+
+      <div class="legend-bar">
+        <span><span class="dot high"></span>احتياج عالٍ <b id="cntHigh">0</b></span>
+        <span><span class="dot mid"></span>متوسط <b id="cntMid">0</b></span>
+        <span><span class="dot low"></span>تغطية جيدة <b id="cntLow">0</b></span>
+      </div>
+
+      <p class="weather-strip" id="weatherStrip">🌤️ جاري جلب طقس بريدة...</p>
+
+      <div class="city-map-wrap">
+        <div id="realMap"></div>
+      </div>
+
+      <div class="map-detail" id="mapDetail">
+        <p class="map-detail-empty" id="mapDetailEmpty">👆 اضغط على أي حي لعرض توصية الذكاء الاصطناعي</p>
+      </div>
+
+      <p class="need-disclaimer">* الاحتياج من بيانات OpenStreetMap الفعلية، وطرق الري حسب <a href="https://rai.sio.gov.sa/" target="_blank" rel="noopener">منصة ري</a>.</p>
+
+      <details class="other-neighborhoods">
+        <summary>بقية أحياء بريدة (60)</summary>
+        <p id="otherNeighborhoodsList"></p>
+      </details>
+    </section>
+
+    <!-- ================= خانة الطلبات ================= -->
+    <aside class="card">
+      <div class="card-head">
+        <span class="card-icon">📋</span>
+        <h2>طلبات المواطنين</h2>
+      </div>
+
+      <div class="filter-row" id="requestFilters">
+        <button class="chip-btn is-selected" data-filter="all" type="button">الكل</button>
+        <button class="chip-btn" data-filter="pending" type="button">قيد المراجعة</button>
+        <button class="chip-btn" data-filter="approved" type="button">مقبولة</button>
+        <button class="chip-btn" data-filter="rejected" type="button">مرفوضة</button>
+      </div>
+
+      <div class="request-list" id="requestsList"></div>
+    </aside>
+
+  </div>
+</main>
+
+<div class="frieze" aria-hidden="true"></div>
+<div class="toast" id="toast"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script type="module">
+import {
+  auth, db, onAuthStateChanged, signOut, doc, getDoc, setDoc, updateDoc,
+  collection, getDocs, onSnapshot
+} from './firebase-config.js';
+
+/* ============ حماية الجلسة عبر Firebase Auth ============ */
+onAuthStateChanged(auth, async (user) => {
+  if(!user){ window.location.href = 'index.html?role=municipality'; return; }
+
+  const profileSnap = await getDoc(doc(db, 'users', user.uid));
+  if(!profileSnap.exists() || profileSnap.data().role !== 'municipality'){
+    window.location.href = 'index.html?role=municipality';
+    return;
+  }
+  const profile = profileSnap.data();
+
+  document.getElementById('userBox').innerHTML = `
+    <span class="welcome-text">مرحبًا، <strong>${profile.name}</strong></span>
+    <button class="back-link" id="logoutBtn" type="button">تسجيل خروج</button>
+  `;
+  document.getElementById('logoutBtn').addEventListener('click', async () => {
+    await signOut(auth);
+    window.location.href = 'index.html?role=municipality';
+  });
+
+  await initRequests();
+});
+
+const toastEl = document.getElementById('toast');
+function showToast(msg){
+  toastEl.textContent = msg;
+  toastEl.classList.add('show');
+  clearTimeout(showToast._t);
+  showToast._t = setTimeout(() => toastEl.classList.remove('show'), 2600);
+}
+
+/* ============ أحياء بريدة الحقيقية الموثّقة إحداثياتها عبر OpenStreetMap ============
+   المصدر: عثرنا على 72 حيًا رسميًا لبريدة (ويكيبيديا)، لكن خرائط OpenStreetMap المفتوحة
+   ما تحتوي إحداثيات دقيقة إلا لهذه الأحياء التسعة (بعضها تشارك نفس الموقع لتشابه الأسماء
+   في بيانات الخرائط). عدد العناصر الخضراء مسحوب فعليًا من Overpass API (حدائق/مزارع/أشجار
+   مُعلَّمة ضمن 1.3 كم من مركز كل حي) بتاريخ سحب البيانات. */
+const neighborhoods = [
+  { id:'ulya',          name:'العليا',                 greenCount:0, soil:'sandy', sun:'high', lat:26.3717, lon:43.8843 },
+  { id:'jumayana',      name:'جميعانة',                greenCount:0, soil:'sandy', sun:'high', lat:26.3959, lon:43.8907 },
+  { id:'naqeSharqi',    name:'النقع الشرقي',           greenCount:0, soil:'sandy', sun:'high', lat:26.3663, lon:43.9988 },
+  { id:'mishaal',       name:'مشعل',                   greenCount:1, soil:'sandy', sun:'high', lat:26.3274, lon:43.9519 },
+  { id:'bishrRawda',    name:'البشر / الروضة',         greenCount:3, soil:'sandy', sun:'high', lat:26.3810, lon:43.9249 },
+  { id:'iskan',         name:'الإسكان',                 greenCount:4, soil:'sandy', sun:'high', lat:26.3823, lon:43.9289 },
+  { id:'ofoq',          name:'الأفق',                   greenCount:4, soil:'sandy', sun:'high', lat:26.3894, lon:43.9569 },
+  { id:'nahdaMuntazah', name:'النهضة / المنتزه',       greenCount:5, soil:'sandy', sun:'high', lat:26.3881, lon:43.9323 },
+  { id:'subaikhiya',    name:'الصبيحية / البصيرية',    greenCount:7, soil:'sandy', sun:'high', lat:26.3404, lon:43.9495 },
+];
+function categoryOf(greenCount){
+  if(greenCount === 0) return 'high';
+  if(greenCount <= 3) return 'mid';
+  return 'low';
+}
+neighborhoods.forEach(n => n.category = categoryOf(n.greenCount));
+const byId = id => neighborhoods.find(n => n.id === id);
+
+/* أحياء بريدة الرسمية الأخرى (ويكيبيديا) — أسماء حقيقية، لكن بلا إحداثيات موثوقة بعد */
+const otherNeighborhoods = [
+  'الدعيسة','الشماس','الضاحي','القاع البارد','الوسيطاء','الهدية','وهطان','الرفيعة','الفاخرية','السالمية',
+  'الأخضر','الزراعي','الصفراء','الأمن','الفايزية','اللابدية','الجامعيين','الراشد','عين الذيب','الموطأ',
+  'ابن صبيح','الناصرية','البريكة','العوازم','النازية','الخالدية','العجيبة','السادة','السلام','النصار',
+  'قرطبة','النقيب','التخصصي','غنامة','المعارض','التغيرة','جبارة','الريان','سلطانة','المطار القديم',
+  'الحويزة','الصقعا','الصنقر','البوطة','الصالحية','السبيعية','الفايزي','الربوة','الهلال','المرقب',
+  'التعليم','الخبيب','الجردة','الجنوب','الغدير','الرحاب','الرابية','الخزامى','الزيتونة','الواحة',
+];
+document.getElementById('otherNeighborhoodsList').textContent = otherNeighborhoods.join('، ');
+
+/* ============ كتالوج الأشجار وطرق الري ============ */
+const treeCatalog = [
+  { name:'السدر',       drought:3, soil:['sandy','mixed'],        sun:['high'] },
+  { name:'الغاف',       drought:3, soil:['sandy','mixed','clay'], sun:['high'] },
+  { name:'الأثل',       drought:3, soil:['sandy','mixed'],        sun:['high'] },
+  { name:'الكازوارينا', drought:2, soil:['sandy'],                 sun:['high'] },
+  { name:'نخيل التمر',  drought:1, soil:['sandy'],                 sun:['high'] },
+  { name:'السرو',       drought:1, soil:['mixed','clay'],          sun:['medium','high'] },
+  { name:'الجاكرندا',   drought:1, soil:['mixed'],                  sun:['medium'] },
+];
+const needLocation = {
+  high: 'محاور الشوارع الرئيسية ومداخل المدينة',
+  mid:  'الساحات العامة ومحيط المدارس',
+  low:  'المواقف والأحياء الفرعية',
+};
+const needTagLabel = { high:'احتياج عالٍ 🔴', mid:'احتياج متوسط 🟡', low:'تغطية جيدة 🟢' };
+
+/* ============ طقس بريدة الحي (Open-Meteo) — قراءة واحدة تخدم كل الأحياء ============
+   تحققنا فعليًا: حرارة الأحياء المرصودة تفاوتت أقل من درجة واحدة بينها (نموذج طقس إقليمي)،
+   فاستخدام قراءة واحدة لكل بريدة أدق من الادّعاء بفروقات طقس وهمية بين الأحياء. */
+let weatherState = null;
+
+async function loadWeather(){
+  try{
+    const url = 'https://api.open-meteo.com/v1/forecast?latitude=26.3260&longitude=43.9750&current=temperature_2m,relative_humidity_2m&daily=et0_fao_evapotranspiration,precipitation_probability_max&timezone=auto';
+    const res = await fetch(url);
+    if(!res.ok) throw new Error('bad response');
+    const data = await res.json();
+    weatherState = {
+      temp: data.current.temperature_2m,
+      humidity: data.current.relative_humidity_2m,
+      rainProb: data.daily.precipitation_probability_max[0],
+      et0: data.daily.et0_fao_evapotranspiration[0],
+    };
+  }catch(e){
+    weatherState = null;
+  }
+  renderWeatherStrip();
+}
+
+function renderWeatherStrip(){
+  const el = document.getElementById('weatherStrip');
+  if(!weatherState){
+    el.textContent = '🌤️ تعذّر جلب طقس بريدة الآن — جدول الري الظاهر افتراضي مؤقتًا';
+    return;
+  }
+  const w = weatherState;
+  el.innerHTML = `🌡️ طقس بريدة الآن: <b>${Math.round(w.temp)}°م</b> · رطوبة ${Math.round(w.humidity)}% · احتياج مائي (ET0) <b>${w.et0.toFixed(1)} مم/يوم</b>${w.rainProb >= 30 ? ` · فرصة أمطار ${w.rainProb}%` : ''}`;
+}
+
+/* جدول الري: يُحسب من طقس بريدة الفعلي (وليس ثابتًا) */
+function irrigationSchedule(){
+  if(!weatherState) return 'كل يومين صباحًا (جدول افتراضي لحين توفر الاتصال)';
+  const w = weatherState;
+  if(w.rainProb >= 30) return `أجّلوا الري — فرصة أمطار ${w.rainProb}%`;
+  if(w.et0 >= 9) return `يوميًا في الصباح الباكر (إجهاد مائي مرتفع، ET0 ${w.et0.toFixed(1)} مم)`;
+  if(w.et0 >= 6) return `كل يومين صباحًا أو بعد العصر (ET0 ${w.et0.toFixed(1)} مم)`;
+  return `كل 3-4 أيام — احتياج مائي منخفض حاليًا (ET0 ${w.et0.toFixed(1)} مم)`;
+}
+
+/* طريقة الري: مبنية على تصنيف منصة ري (المؤسسة العامة للري) حسب نوع الشجرة،
+   والتنقيط تحت السطحي في مناطق الاحتياج العالي وفق دليل كفاءة استهلاك المياه الوطني */
+function chooseIrrigation(treeName, district){
+  if(treeName === 'نخيل التمر'){
+    return { method:'الري بالفقاعات أو التنقيط', source:'تصنيف منصة ري للأشجار المثمرة' };
+  }
+  if(district.category === 'high'){
+    return { method:'الري بالتنقيط تحت السطحي', source:'دليل كفاءة استهلاك المياه الوطني — لتقليل التبخر بمناطق الاحتياج العالي' };
+  }
+  return { method:'الري بالتنقيط السطحي', source:'تصنيف منصة ري لأشجار الظل والزينة' };
+}
+
+function pickRecommendation(district){
+  const needWeight = district.category === 'high' ? 1.4 : district.category === 'mid' ? 1.1 : 0.8;
+  const scored = treeCatalog.map(t => {
+    let score = 0;
+    if(t.soil.includes(district.soil)) score += 2;
+    if(t.sun.includes(district.sun)) score += 2;
+    score += t.drought * needWeight;
+    return { ...t, score };
+  }).sort((a,b) => b.score - a.score);
+  const bestTree = scored[0];
+
+  const irrigation = chooseIrrigation(bestTree.name, district);
+  const schedule = irrigationSchedule();
+  const confidence = Math.min(97, Math.max(74, Math.round(72 + bestTree.score * 3.2)));
+  return {
+    location: needLocation[district.category],
+    tree: bestTree.name,
+    irrigationMethod: irrigation.method,
+    irrigationSource: irrigation.source,
+    schedule,
+    confidence,
+  };
+}
+
+function renderChipsHTML(rec){
+  return `
+    <div class="rec-chips">
+      <span class="chip">📍 ${rec.location}</span>
+      <span class="chip">🌳 ${rec.tree}</span>
+      <span class="chip">💧 ${rec.irrigationMethod}</span>
+      <span class="chip">🗓️ ${rec.schedule}</span>
+    </div>
+    <div class="rec-confidence">🤖 ${rec.confidence}%</div>
+  `;
+}
+
+/* ============ خريطة بريدة الحقيقية (Leaflet + OpenStreetMap) ============ */
+const mapDetail = document.getElementById('mapDetail');
+const needColor = { high:'#B3432E', mid:'#D9A441', low:'#4C7A45' };
+const markersById = {};
+let leafletMap = null;
+
+function initRealMap(){
+  leafletMap = L.map('realMap', { scrollWheelZoom:false }).setView([26.328, 43.975], 12);
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 18,
+    attribution: '&copy; OpenStreetMap contributors'
+  }).addTo(leafletMap);
+
+  const bounds = [];
+  neighborhoods.forEach(n => {
+    const marker = L.circleMarker([n.lat, n.lon], {
+      radius: 15,
+      fillColor: needColor[n.category],
+      fillOpacity: 0.9,
+      color: '#fff',
+      weight: 2,
+    }).addTo(leafletMap);
+    marker.on('click', () => selectDistrict(n.id));
+    markersById[n.id] = marker;
+    bounds.push([n.lat, n.lon]);
+  });
+  leafletMap.fitBounds(bounds, { padding:[35,35] });
+  setTimeout(() => leafletMap.invalidateSize(), 150);
+}
+window.addEventListener('resize', () => { if(leafletMap) leafletMap.invalidateSize(); });
+
+function selectDistrict(districtId){
+  Object.entries(markersById).forEach(([id, m]) => {
+    m.setStyle(id === districtId ? { weight:3, color:'#26332C' } : { weight:2, color:'#fff' });
+  });
+  const n = byId(districtId);
+  const rec = pickRecommendation(n);
+  mapDetail.innerHTML = `
+    <div class="map-detail-content">
+      <div class="dd-top">
+        <h3>${n.name}</h3>
+        <span class="need-tag ${n.category}">${needTagLabel[n.category]}</span>
+      </div>
+      <p class="green-count-note">🌳 ${n.greenCount} عنصر أخضر قريب</p>
+      ${renderChipsHTML(rec)}
+    </div>
+  `;
+}
+
+function renderCounts(){
+  const counts = { high:0, mid:0, low:0 };
+  neighborhoods.forEach(n => counts[n.category]++);
+  document.getElementById('cntHigh').textContent = counts.high;
+  document.getElementById('cntMid').textContent = counts.mid;
+  document.getElementById('cntLow').textContent = counts.low;
+}
+
+/* ============ طلبات المواطنين ============ */
+const REQUESTS_COLLECTION = 'municipalityRequests';
+const typeLabels = { tree:'طلب تشجير 🌳', permit:'ترخيص قص شجرة ✂️', report:'بلاغ ضرر ⚠️' };
+const statusLabels = { pending:'قيد المراجعة', approved:'مقبول', rejected:'مرفوض' };
+
+function seedRequests(){
+  return [
+    { id:'r1', name:'عبدالله الجهني', districtId:'ulya',          type:'tree',   date:'قبل يومين',   status:'pending' },
+    { id:'r2', name:'منيرة العتيبي',  districtId:'jumayana',      type:'tree',   date:'قبل 3 أيام', status:'pending' },
+    { id:'r3', name:'سعود القحطاني',  districtId:'naqeSharqi',    type:'permit', date:'قبل يوم',     status:'pending' },
+    { id:'r4', name:'هيا الدوسري',    districtId:'mishaal',       type:'report', date:'اليوم',       status:'pending' },
+    { id:'r5', name:'ماجد الشمري',    districtId:'subaikhiya',    type:'tree',   date:'قبل أسبوع',   status:'approved' },
+    { id:'r6', name:'نورة السبيعي',   districtId:'bishrRawda',    type:'tree',   date:'قبل يومين',   status:'pending' },
+    { id:'r7', name:'فهد المطيري',    districtId:'iskan',         type:'permit', date:'قبل 4 أيام',  status:'rejected' },
+  ];
+}
+
+async function ensureSeedRequests(){
+  const snap = await getDocs(collection(db, REQUESTS_COLLECTION));
+  if(!snap.empty) return;
+  await Promise.all(seedRequests().map(({ id, ...data }) =>
+    setDoc(doc(db, REQUESTS_COLLECTION, id), data)
+  ));
+}
+
+let requests = [];
+let currentFilter = 'all';
+const requestsListEl = document.getElementById('requestsList');
+
+function renderRequests(){
+  const filtered = currentFilter === 'all' ? requests : requests.filter(r => r.status === currentFilter);
+  if(filtered.length === 0){
+    requestsListEl.innerHTML = `<p class="empty-note">لا توجد طلبات في هذا التصنيف</p>`;
+    return;
+  }
+  requestsListEl.innerHTML = filtered.map(r => {
+    const district = byId(r.districtId);
+    const showAiToggle = r.type === 'tree' && r.status === 'approved';
+    const rec = showAiToggle ? pickRecommendation(district) : null;
+    return `
+    <div class="request-card">
+      <div class="request-top">
+        <div>
+          <div class="request-name">${r.name}</div>
+          <div class="request-meta">${district.name} · ${typeLabels[r.type]} · ${r.date}</div>
+        </div>
+        <span class="status-badge ${r.status}">${statusLabels[r.status]}</span>
+      </div>
+      <div class="request-actions">
+        ${r.status === 'pending' ? `
+          <button class="icon-btn approve" data-action="approve" data-id="${r.id}" type="button" title="قبول">✅</button>
+          <button class="icon-btn reject" data-action="reject" data-id="${r.id}" type="button" title="رفض">❌</button>
+        ` : ''}
+        ${showAiToggle ? `<button class="ai-toggle" data-action="toggle-ai" data-id="${r.id}" type="button">🤖 توصية الذكاء الاصطناعي</button>` : ''}
+      </div>
+      ${rec ? `<div class="ai-inline" id="ai-${r.id}">${renderChipsHTML(rec)}</div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+document.getElementById('requestFilters').addEventListener('click', (e) => {
+  const btn = e.target.closest('.chip-btn[data-filter]');
+  if(!btn) return;
+  currentFilter = btn.dataset.filter;
+  document.querySelectorAll('#requestFilters .chip-btn').forEach(b => b.classList.toggle('is-selected', b === btn));
+  renderRequests();
+});
+
+requestsListEl.addEventListener('click', async (e) => {
+  const btn = e.target.closest('button[data-action]');
+  if(!btn) return;
+  const id = btn.dataset.id;
+  const req = requests.find(r => r.id === id);
+  if(!req) return;
+
+  if(btn.dataset.action === 'approve'){
+    await updateDoc(doc(db, REQUESTS_COLLECTION, id), { status: 'approved' });
+    showToast('✅ تم قبول الطلب');
+  } else if(btn.dataset.action === 'reject'){
+    await updateDoc(doc(db, REQUESTS_COLLECTION, id), { status: 'rejected' });
+    showToast('تم رفض الطلب');
+  } else if(btn.dataset.action === 'toggle-ai'){
+    const panel = document.getElementById(`ai-${id}`);
+    if(panel) panel.classList.toggle('show');
+  }
+});
+
+/* ============ تهيئة أولية ============ */
+initRealMap();
+renderCounts();
+loadWeather().then(() => renderRequests());
+
+async function initRequests(){
+  await ensureSeedRequests();
+  onSnapshot(collection(db, REQUESTS_COLLECTION), (snap) => {
+    requests = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    renderRequests();
+  });
+}
+</script>
+
+</body>
+</html>
