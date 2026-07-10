@@ -68,6 +68,13 @@ header.topbar{
 .logout-form{ display:inline; }
 .logout-form button{ font-family:'Tajawal',sans-serif; }
 
+@media (max-width:600px){
+  header.topbar{ flex-direction:column; align-items:stretch; text-align:center; padding:1rem 1.1rem .5rem; }
+  .topbar-brand{ justify-content:center; }
+  .back-link{ align-self:center; }
+  .user-box{ justify-content:center; }
+}
+
 main{ max-width:1240px; margin:0 auto; padding: 1rem 1.5rem 4rem; width:100%; }
 
 .page-intro{ text-align:center; margin: 1.25rem 0 2.25rem; }
