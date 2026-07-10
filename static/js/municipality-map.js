@@ -40,7 +40,6 @@ function renderChipsHTML(rec) {
       <span class="chip">💧 ${rec.irrigation_method}</span>
       <span class="chip">🗓️ ${rec.schedule}</span>
     </div>
-    <div class="rec-confidence">🤖 ${rec.confidence}%</div>
   `;
 }
 

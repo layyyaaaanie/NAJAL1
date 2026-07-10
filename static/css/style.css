@@ -44,9 +44,13 @@ body{
 
 /* ===== الترويسة ===== */
 header.topbar{
-  max-width:1240px; margin:0 auto; display:flex; align-items:center; justify-content:space-between;
-  padding:1.1rem 1.5rem .5rem; gap:1rem; flex-wrap:wrap;
+  max-width:1240px; margin:0 auto; display:grid; grid-template-columns: auto 1fr auto; align-items:center;
+  padding:1.1rem 1.5rem .5rem; gap:1rem;
 }
+.topbar-start{ display:flex; align-items:center; gap:1rem; justify-self:start; min-width:0; }
+.topbar-center{ justify-self:center; text-align:center; }
+.topbar-end{ justify-self:end; }
+
 .topbar-brand{ display:flex; align-items:center; gap:.6rem; }
 .topbar-brand img{ width:40px; height:auto; }
 .topbar-brand .titles{ line-height:1.1; }
@@ -62,17 +66,16 @@ header.topbar{
 }
 .back-link:hover{ background:#fff; transform: translateX(2px); }
 .topbar--accent .back-link{ color:var(--olive); }
-.user-box{ display:flex; align-items:center; gap:.6rem; flex-wrap:wrap; justify-content:flex-end; }
-.welcome-text{ font-size:.85rem; color:var(--ink-soft); }
+.welcome-text{ font-size:.85rem; color:var(--ink-soft); white-space:nowrap; }
 .welcome-text strong{ color:var(--ink); }
 .logout-form{ display:inline; }
 .logout-form button{ font-family:'Tajawal',sans-serif; }
 
 @media (max-width:600px){
-  header.topbar{ flex-direction:column; align-items:stretch; text-align:center; padding:1rem 1.1rem .5rem; }
-  .topbar-brand{ justify-content:center; }
-  .back-link{ align-self:center; }
-  .user-box{ justify-content:center; }
+  header.topbar{ grid-template-columns: 1fr; text-align:center; padding:1rem 1.1rem .5rem; gap:.75rem; }
+  .topbar-start{ flex-direction:column; justify-self:center; }
+  .topbar-center{ justify-self:center; }
+  .topbar-end{ justify-self:center; }
 }
 
 main{ max-width:1240px; margin:0 auto; padding: 1rem 1.5rem 4rem; width:100%; }
