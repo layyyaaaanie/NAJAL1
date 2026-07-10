@@ -4,24 +4,17 @@
 <div class="frieze {% block frieze_class %}{% endblock %}" aria-hidden="true"></div>
 
 <header class="topbar {% block topbar_class %}{% endblock %}">
-  <div class="topbar-start">
-    <div class="topbar-brand">
-      <img src="{{ url_for('static', filename='img/najal-logo.png') }}" alt="نَجَلَ">
-      <div class="titles">
-        <strong>نَجَلَ</strong>
-        <span>{% block brand_label %}{% endblock %}</span>
-      </div>
-    </div>
-    <a class="back-link" href="{{ url_for('index.role_screen') }}">→ رجوع للبوابة</a>
-  </div>
+  <img class="topbar-logo" src="{{ url_for('static', filename='img/najal-logo.png') }}" alt="نَجَلَ">
   <div class="topbar-center">
+    <div class="topbar-titles">
+      <strong>نَجَلَ</strong>
+      <span>{% block brand_label %}{% endblock %}</span>
+    </div>
     <span class="welcome-text">مرحبًا، <strong>{{ user.name }}</strong></span>
   </div>
-  <div class="topbar-end">
-    <form class="logout-form" method="post" action="{{ url_for('index.logout') }}">
-      <button class="back-link" type="submit">تسجيل خروج</button>
-    </form>
-  </div>
+  <form class="logout-form" method="post" action="{{ url_for('index.logout') }}">
+    <button class="back-link" type="submit">تسجيل خروج</button>
+  </form>
 </header>
 
 <main>

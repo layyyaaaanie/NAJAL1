@@ -47,16 +47,13 @@ header.topbar{
   max-width:1240px; margin:0 auto; display:grid; grid-template-columns: auto 1fr auto; align-items:center;
   padding:1.1rem 1.5rem .5rem; gap:1rem;
 }
-.topbar-start{ display:flex; align-items:center; gap:1rem; justify-self:start; min-width:0; }
-.topbar-center{ justify-self:center; text-align:center; }
-.topbar-end{ justify-self:end; }
+.topbar-logo{ width:40px; height:auto; justify-self:start; }
+.topbar-center{ justify-self:center; text-align:center; display:flex; flex-direction:column; align-items:center; gap:.15rem; }
 
-.topbar-brand{ display:flex; align-items:center; gap:.6rem; }
-.topbar-brand img{ width:40px; height:auto; }
-.topbar-brand .titles{ line-height:1.1; }
-.topbar-brand .titles strong{ font-family:'Cairo',sans-serif; font-weight:800; color:var(--teal); font-size:1.05rem; display:block; }
-.topbar-brand .titles span{ font-size:.75rem; color:var(--ink-soft); }
-.topbar--accent .topbar-brand .titles strong{ color:var(--olive); }
+.topbar-titles{ line-height:1.1; }
+.topbar-titles strong{ font-family:'Cairo',sans-serif; font-weight:800; color:var(--teal); font-size:1.05rem; display:block; }
+.topbar-titles span{ font-size:.75rem; color:var(--ink-soft); }
+.topbar--accent .topbar-titles strong{ color:var(--olive); }
 
 .back-link{
   font-family:'Tajawal',sans-serif; font-size:.85rem; color: var(--teal); text-decoration:none;
@@ -68,14 +65,14 @@ header.topbar{
 .topbar--accent .back-link{ color:var(--olive); }
 .welcome-text{ font-size:.85rem; color:var(--ink-soft); white-space:nowrap; }
 .welcome-text strong{ color:var(--ink); }
-.logout-form{ display:inline; }
+.logout-form{ display:inline; justify-self:end; }
 .logout-form button{ font-family:'Tajawal',sans-serif; }
 
 @media (max-width:600px){
   header.topbar{ grid-template-columns: 1fr; text-align:center; padding:1rem 1.1rem .5rem; gap:.75rem; }
-  .topbar-start{ flex-direction:column; justify-self:center; }
+  .topbar-logo{ justify-self:center; }
   .topbar-center{ justify-self:center; }
-  .topbar-end{ justify-self:center; }
+  .logout-form{ justify-self:center; }
 }
 
 main{ max-width:1240px; margin:0 auto; padding: 1rem 1.5rem 4rem; width:100%; }
