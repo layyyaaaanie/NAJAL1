@@ -47,6 +47,9 @@ def _list_reports(limit=REPORTS_LIST_LIMIT):
     reports.sort(key=lambda r: r["sort_key"], reverse=True)
     for r in reports:
         del r["sort_key"]
+    # Pending reports first (still ordered by recency within each group)
+    # so the clearest, most urgent state is at the top of the list.
+    reports.sort(key=lambda r: r["report_status"] == "reviewed")
     return reports[:limit]
 
 
@@ -59,6 +62,12 @@ def dashboard():
     for n in NEIGHBORHOODS:
         counts[n["category"]] += 1
 
+    reports = _list_reports()
+    report_counts = {
+        "submitted": sum(1 for r in reports if r["report_status"] == "submitted"),
+        "reviewed": sum(1 for r in reports if r["report_status"] == "reviewed"),
+    }
+
     return render_template(
         "municipality.html",
         neighborhoods=NEIGHBORHOODS,
@@ -66,7 +75,8 @@ def dashboard():
         other_neighborhoods=OTHER_NEIGHBORHOODS,
         counts=counts,
         weather_strip=municipality_weather_strip(weather),
-        reports=_list_reports(),
+        reports=reports,
+        report_counts=report_counts,
     )
 
 

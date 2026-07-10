@@ -66,12 +66,23 @@
 
   /* ===== بلاغات المزارعين ===== */
   .reports-card{ margin-top:1.25rem; grid-column:1; }
+  .reports-summary{ display:flex; gap:1rem; flex-wrap:wrap; margin:0 0 .9rem; font-size:.8rem; }
+  .reports-summary span{ display:inline-flex; align-items:center; gap:.35rem; font-weight:700; font-family:'Cairo',sans-serif; }
+  .reports-summary .pending{ color:var(--danger); }
+  .reports-summary .reviewed{ color:var(--safe); }
   .reports-list{ display:flex; flex-direction:column; gap:.6rem; max-height:420px; overflow-y:auto; padding-inline-end:.2rem; }
-  .report-item{ display:flex; align-items:center; gap:.75rem; background:#fff; border:1px solid var(--border); border-radius:14px; padding:.75rem 1rem; }
-  .report-item.is-reviewed{ opacity:.65; }
+  .report-item{
+    display:flex; align-items:center; gap:.75rem; background:#fff; border:1px solid var(--border);
+    border-right:4px solid var(--danger); border-radius:14px; padding:.75rem 1rem;
+  }
+  .report-item.is-reviewed{ border-right-color:var(--safe); opacity:.7; }
   .report-icon{ font-size:1.4rem; flex-shrink:0; }
   .report-body{ flex:1; min-width:0; }
-  .report-title{ font-family:'Cairo',sans-serif; font-weight:700; font-size:.88rem; margin-bottom:.15rem; }
+  .report-title-row{ display:flex; align-items:center; gap:.5rem; flex-wrap:wrap; margin-bottom:.15rem; }
+  .report-title{ font-family:'Cairo',sans-serif; font-weight:700; font-size:.88rem; }
+  .report-status-label{ font-size:.68rem; font-weight:700; white-space:nowrap; }
+  .report-status-label.pending{ color:var(--danger); }
+  .report-status-label.reviewed{ color:var(--safe); }
   .report-meta{ font-size:.75rem; color:var(--ink-soft); }
   .resolve-btn{
     flex-shrink:0; font-family:'Tajawal',sans-serif; font-size:.75rem; font-weight:500;
@@ -80,7 +91,6 @@
   }
   .resolve-btn:hover:not(:disabled){ border-color: var(--teal); }
   .resolve-btn:disabled{ opacity:.5; cursor:not-allowed; }
-  .resolved-badge{ flex-shrink:0; font-size:.72rem; color:var(--safe); font-weight:700; white-space:nowrap; }
 </style>
 {% endblock %}
 
@@ -159,18 +169,25 @@
     <p class="advisor-intro">بلاغات فعلية من مزارعي القصيم عبر لوحة المزارع (بموقع مطابق لأقرب حي)، تُستخدم أيضًا كمُدخل مباشر لمستشار التخطيط الذكي أعلاه.</p>
 
     {% if reports %}
+    <div class="reports-summary">
+      <span class="pending">🔴 قيد المراجعة: {{ report_counts.submitted }}</span>
+      <span class="reviewed">✅ تمت المعالجة: {{ report_counts.reviewed }}</span>
+    </div>
     <div class="reports-list" id="reportsList">
       {% for r in reports %}
       <div class="report-item {{ 'is-reviewed' if r.report_status == 'reviewed' else '' }}" data-report-id="{{ r.id }}">
         <span class="report-icon">{{ r.diagnosis.icon }}</span>
         <div class="report-body">
-          <div class="report-title">{{ r.diagnosis.title }}</div>
+          <div class="report-title-row">
+            <span class="report-title">{{ r.diagnosis.title }}</span>
+            <span class="report-status-label {{ 'reviewed' if r.report_status == 'reviewed' else 'pending' }}">
+              {{ '✅ تمت المعالجة' if r.report_status == 'reviewed' else '🔴 قيد المراجعة' }}
+            </span>
+          </div>
           <div class="report-meta">📍 {{ r.neighborhood_name or 'موقع غير محدد' }} · 🧑‍🌾 {{ r.farmer_name }}</div>
         </div>
         {% if r.report_status == 'submitted' %}
         <button type="button" class="resolve-btn" data-report-id="{{ r.id }}">تمت المعالجة</button>
-        {% else %}
-        <span class="resolved-badge">✅ تمت المعالجة</span>
         {% endif %}
       </div>
       {% endfor %}
@@ -284,8 +301,12 @@ document.getElementById('reportsList')?.addEventListener('click', async (e) => {
   try{
     const res = await fetch(url, { method: 'POST' });
     if(!res.ok) throw new Error('failed');
-    btn.closest('.report-item').classList.add('is-reviewed');
-    btn.outerHTML = '<span class="resolved-badge">✅ تمت المعالجة</span>';
+    const item = btn.closest('.report-item');
+    item.classList.add('is-reviewed');
+    const label = item.querySelector('.report-status-label');
+    label.className = 'report-status-label reviewed';
+    label.textContent = '✅ تمت المعالجة';
+    btn.remove();
   }catch(err){
     btn.disabled = false;
   }
