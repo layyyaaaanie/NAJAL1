@@ -10,11 +10,15 @@
       <strong>نَجَلَ</strong>
       <span>{% block brand_label %}{% endblock %}</span>
     </div>
-    <span class="welcome-text">مرحبًا، <strong>{{ user.name }}</strong></span>
+    <span class="welcome-text">{% if user %}مرحبًا، <strong>{{ user.name }}</strong>{% else %}مرحبًا بك 🌾{% endif %}</span>
   </div>
+  {% if user %}
   <form class="logout-form" method="post" action="{{ url_for('index.logout') }}">
     <button class="back-link" type="submit">تسجيل خروج</button>
   </form>
+  {% else %}
+  <a class="back-link" href="{{ url_for('index.role_screen') }}">لوحة البلدية</a>
+  {% endif %}
 </header>
 
 <main>

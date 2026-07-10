@@ -17,46 +17,6 @@
   h2.section-title{ font-family:'Cairo', sans-serif; font-weight:800; font-size: clamp(1.4rem, 3vw, 1.8rem); margin: 0 0 .5rem; color: var(--ink); }
   .subtitle{ color: var(--ink-soft); max-width: 46ch; margin: 0 auto; line-height:1.8; font-size: .98rem; }
 
-  .role-group{ display:grid; grid-template-columns: repeat(2, 1fr); gap: 1.25rem; margin: 2.5rem 0 2.25rem; max-width:560px; margin-inline:auto; }
-  .role-card{
-    --accent: var(--teal);
-    position:relative; background: var(--card-bg); border: 2px solid var(--border); border-radius: 20px;
-    padding: 2.25rem 1.5rem 1.75rem; cursor:pointer; display:flex; flex-direction:column; align-items:center;
-    gap:.85rem; font-family:inherit; color:inherit; text-align:center;
-    transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
-  }
-  .role-card:hover{ transform: translateY(-5px); box-shadow: var(--shadow); }
-  .role-card:focus-visible{ outline: 3px solid var(--accent); outline-offset:3px; }
-  .role-card.is-selected{ border-color: var(--accent); box-shadow: var(--shadow); }
-  .role-card.is-selected::before{ content:""; position:absolute; inset:0; border-radius:20px; background: var(--accent); opacity:.07; pointer-events:none; }
-  .role-icon{ width:54px; height:54px; color: var(--accent); }
-  .role-icon svg{ width:100%; height:100%; }
-  .role-name{ font-family:'Cairo', sans-serif; font-weight:700; font-size:1.2rem; }
-  .role-desc{ font-size:.85rem; color: var(--ink-soft); line-height:1.7; }
-  .role-check{
-    position:absolute; top:.75rem; left:.75rem; width:24px; height:24px; border-radius:50%;
-    background: var(--accent); color:#fff; display:flex; align-items:center; justify-content:center;
-    opacity:0; transform:scale(.5); transition: opacity .18s ease, transform .18s ease;
-  }
-  .role-check svg{ width:14px; height:14px; }
-  .role-card.is-selected .role-check{ opacity:1; transform:scale(1); }
-
-  .continue-btn{
-    font-family:'Cairo', sans-serif; font-weight:700; font-size:1rem; color:#fff; background: var(--teal);
-    border:none; border-radius:999px; padding:.95rem 2.75rem; cursor:pointer;
-    transition: background .2s ease, transform .2s ease;
-  }
-  .continue-btn:disabled{ background: var(--border); color: var(--ink-soft); cursor:not-allowed; }
-  .continue-btn:not(:disabled):hover{ background: var(--ink); transform: translateY(-2px); }
-
-  @media (max-width:720px){ .role-group{ grid-template-columns: 1fr; } }
-  @media (prefers-reduced-motion: no-preference){
-    .role-card{ animation: rise .5s ease both; }
-    .role-card:nth-child(1){ animation-delay:.05s; }
-    .role-card:nth-child(2){ animation-delay:.15s; }
-    @keyframes rise{ from{opacity:0; transform:translateY(16px);} to{opacity:1; transform:translateY(0);} }
-  }
-
   .auth-wrap{ max-width:420px; width:100%; margin:0 auto; }
   .auth-wrap h1{ font-family:'Cairo',sans-serif; font-weight:800; font-size:1.4rem; margin:0 0 .25rem; }
   .role-hint{ color:var(--ink-soft); font-size:.85rem; margin:0 0 1.5rem; }
@@ -104,6 +64,13 @@
     margin-top:1rem; text-decoration:underline; background:none; border:none; cursor:pointer; width:100%;
     font-family:'Tajawal',sans-serif;
   }
+
+  .farmer-entry{
+    display:block; text-align:center; margin-top:1.5rem; font-family:'Tajawal',sans-serif;
+    font-size:.85rem; color: var(--olive); text-decoration:none; font-weight:500;
+    border:1.5px dashed var(--olive); border-radius:999px; padding:.65rem 1.2rem;
+  }
+  .farmer-entry:hover{ background: rgba(85,105,47,0.08); }
 </style>
 {% endblock %}
 
@@ -123,52 +90,12 @@
       <circle cx="110" cy="9" r="4"/>
     </svg>
 
-    <!-- ============ شاشة 1: اختيار الصفة ============ -->
-    <div id="screenRoles" {% if initial_role or login_error or signup_error %}hidden{% endif %}>
-      <h2 class="section-title">اختر صفتك للمتابعة</h2>
-      <p class="subtitle">حدد الفئة التي تنطبق عليك للمتابعة</p>
-
-      <div class="role-group" role="radiogroup" aria-label="اختر صفتك">
-        <button type="button" class="role-card" role="radio" aria-checked="false" tabindex="0" data-role="farmer" style="--accent:#55692F;">
-          <span class="role-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 12l5 5L20 6" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-          <span class="role-icon" aria-hidden="true">
-            <svg viewBox="0 0 64 64" fill="none" stroke-linecap="round">
-              <path d="M32 54V18" stroke="currentColor" stroke-width="3"/>
-              <path d="M32 18c-6 2-10 6-12 12M32 18c6 2 10 6 12 12" stroke="currentColor" stroke-width="2.5"/>
-              <path d="M32 27c-5 1-8 4-10 9M32 27c5 1 8 4 10 9" stroke="currentColor" stroke-width="2.5"/>
-              <path d="M32 36c-4 1-7 3-8 7M32 36c4 1 7 3 8 7" stroke="currentColor" stroke-width="2.5"/>
-            </svg>
-          </span>
-          <span class="role-name">مزارع</span>
-          <span class="role-desc">لإدارة مزرعتك وتقديم طلبات الدعم الزراعي</span>
-        </button>
-
-        <button type="button" class="role-card" role="radio" aria-checked="false" tabindex="-1" data-role="municipality" style="--accent:#2C5B54;">
-          <span class="role-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M4 12l5 5L20 6" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-          <span class="role-icon" aria-hidden="true">
-            <svg viewBox="0 0 64 64" fill="none">
-              <path d="M12 54V28l20-14 20 14v26" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/>
-              <path d="M8 54h48" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
-              <path d="M24 54V38h16v16" stroke="currentColor" stroke-width="3"/>
-              <path d="M19 28l4-4 4 4 5-5 5 5 4-4 4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-          </span>
-          <span class="role-name">بلدية</span>
-          <span class="role-desc">لموظفي البلدية لمراجعة الطلبات الواردة</span>
-        </button>
-      </div>
-
-      <button type="button" class="continue-btn" id="continueBtn" disabled>متابعة</button>
-    </div>
-
-    <!-- ============ شاشة 2: تسجيل الدخول / إنشاء حساب ============ -->
-    <div id="screenAuth" {% if not (initial_role or login_error or signup_error) %}hidden{% endif %}>
+    <!-- ============ تسجيل الدخول / إنشاء حساب — لموظفي البلدية ============ -->
+    <div id="screenAuth">
       <div class="auth-wrap">
         <img src="{{ url_for('static', filename='img/najal-logo.png') }}" alt="" style="width:64px;margin-bottom:.5rem;" aria-hidden="true">
         <h1 id="pageTitle">{{ 'إنشاء حساب جديد' if active_tab == 'signup' else 'تسجيل الدخول' }}</h1>
-        <p class="role-hint" id="roleHint">
-          {% if initial_role %}للمتابعة إلى لوحة {{ role_names[initial_role] }}، سجّل دخولك أو أنشئ حسابًا جديدًا{% else %}سجّل دخولك أو أنشئ حسابًا جديدًا للمتابعة{% endif %}
-        </p>
+        <p class="role-hint" id="roleHint">للمتابعة إلى لوحة البلدية، سجّل دخولك كموظف بلدية أو أنشئ حسابًا جديدًا</p>
 
         <div class="auth-card">
           <div class="tabs">
@@ -177,7 +104,6 @@
           </div>
 
           <form id="loginForm" class="auth-form {{ 'active' if active_tab != 'signup' else '' }}" method="post" action="{{ url_for('index.login') }}" novalidate>
-            <input type="hidden" name="role" id="loginRole" value="{{ initial_role or '' }}">
             <div class="field">
               <label for="loginPhone">رقم الجوال</label>
               <input type="tel" id="loginPhone" name="phone" value="{{ login_phone }}" placeholder="05xxxxxxxx" inputmode="numeric" autocomplete="tel" required>
@@ -194,7 +120,6 @@
           </form>
 
           <form id="signupForm" class="auth-form {{ 'active' if active_tab == 'signup' else '' }}" method="post" action="{{ url_for('index.signup') }}" novalidate>
-            <input type="hidden" name="role" id="signupRole" value="{{ initial_role or '' }}">
             <div class="field">
               <label for="signupName">الاسم الكامل</label>
               <input type="text" id="signupName" name="name" value="{{ signup_name }}" placeholder="اسمك الثلاثي" autocomplete="name" required>
@@ -222,7 +147,7 @@
             <button type="submit" class="submit-btn">إنشاء الحساب والدخول</button>
           </form>
 
-          <button type="button" class="back-text-link" id="backToRolesBtn">→ رجوع لاختيار الصفة</button>
+          <a class="farmer-entry" href="{{ url_for('farmer.dashboard') }}">🌾 هل أنت مزارع؟ ادخل مباشرة من هنا</a>
         </div>
       </div>
     </div>
@@ -233,60 +158,8 @@
 <div class="frieze" aria-hidden="true"></div>
 
 <script>
-  /* واجهة بحتة فقط: التبديل بين الشاشتين/التبويبين وإظهار كلمة المرور.
+  /* واجهة بحتة فقط: التبديل بين تبويبي الدخول/التسجيل وإظهار كلمة المرور.
      كل منطق التحقق والمصادقة يجري في Flask عبر إرسال النماذج مباشرة. */
-  const screenRoles = document.getElementById('screenRoles');
-  const screenAuth = document.getElementById('screenAuth');
-  const roleNames = {{ role_names|tojson }};
-
-  const cards = Array.from(document.querySelectorAll('.role-card'));
-  const continueBtn = document.getElementById('continueBtn');
-  let selectedRole = {{ (initial_role or '')|tojson }} || null;
-
-  function selectCard(card){
-    cards.forEach(c => { c.classList.remove('is-selected'); c.setAttribute('aria-checked','false'); c.tabIndex = -1; });
-    card.classList.add('is-selected');
-    card.setAttribute('aria-checked','true');
-    card.tabIndex = 0;
-    selectedRole = card.dataset.role;
-    continueBtn.disabled = false;
-  }
-
-  cards.forEach((card, i) => {
-    if(card.dataset.role === selectedRole) selectCard(card);
-    card.addEventListener('click', () => selectCard(card));
-    card.addEventListener('keydown', (e) => {
-      if(e.key === 'ArrowDown' || e.key === 'ArrowRight'){
-        e.preventDefault();
-        const next = cards[(i + 1) % cards.length]; next.focus(); selectCard(next);
-      } else if(e.key === 'ArrowUp' || e.key === 'ArrowLeft'){
-        e.preventDefault();
-        const prev = cards[(i - 1 + cards.length) % cards.length]; prev.focus(); selectCard(prev);
-      } else if(e.key === ' ' || e.key === 'Enter'){
-        e.preventDefault(); selectCard(card);
-      }
-    });
-  });
-
-  function goToAuth(role){
-    document.getElementById('roleHint').textContent =
-      `للمتابعة إلى لوحة ${roleNames[role] || 'المستخدم'}، سجّل دخولك أو أنشئ حسابًا جديدًا`;
-    document.getElementById('loginRole').value = role;
-    document.getElementById('signupRole').value = role;
-    screenRoles.hidden = true;
-    screenAuth.hidden = false;
-  }
-
-  continueBtn.addEventListener('click', () => {
-    if(!selectedRole) return;
-    goToAuth(selectedRole);
-  });
-
-  document.getElementById('backToRolesBtn').addEventListener('click', () => {
-    screenAuth.hidden = true;
-    screenRoles.hidden = false;
-  });
-
   const tabBtns = document.querySelectorAll('.tab-btn');
   const authForms = { login: document.getElementById('loginForm'), signup: document.getElementById('signupForm') };
   tabBtns.forEach(btn => {

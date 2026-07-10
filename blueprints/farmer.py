@@ -1,10 +1,10 @@
 import base64
 import binascii
+import uuid
 
-from flask import Blueprint, render_template, request, jsonify
+from flask import Blueprint, render_template, request, jsonify, session
 from firebase_admin import firestore as admin_firestore
 
-from auth import login_required, current_user
 from firebase_client import db
 from services.crop_diagnosis import average_frames, diagnose, diagnose_preset
 from services.plant_vision import (
@@ -22,6 +22,15 @@ CHAT_SESSIONS_COLLECTION = "farmerChatSessions"
 CHAT_SESSIONS_LIST_LIMIT = 20
 
 bp = Blueprint("farmer", __name__, url_prefix="/farmer")
+
+
+def _guest_uid():
+    """The farmer portal has no login — each browser session gets a random
+    id (stored in the Flask session cookie) so its chat history stays
+    scoped to it, without requiring an account."""
+    if "guest_uid" not in session:
+        session["guest_uid"] = str(uuid.uuid4())
+    return session["guest_uid"]
 
 
 def _decode_data_url(data_url):
@@ -86,14 +95,12 @@ def _get_chat_session(uid, session_id):
 
 
 @bp.route("")
-@login_required("farmer")
 def dashboard():
     alerts = alerts_for_location()
     return render_template("farmer.html", alerts=alerts)
 
 
 @bp.route("/diagnose-crop", methods=["POST"])
-@login_required("farmer")
 def diagnose_crop():
     body = request.get_json(silent=True, force=True) or {}
 
@@ -114,8 +121,7 @@ def diagnose_crop():
         except VisionError:
             return jsonify(UNAVAILABLE_RESULT)
 
-        user = current_user()
-        result["session_id"] = _create_chat_session(user["uid"], result)
+        result["session_id"] = _create_chat_session(_guest_uid(), result)
         return jsonify(result)
 
     frames = body.get("frames") or []
@@ -126,24 +132,19 @@ def diagnose_crop():
 
 
 @bp.route("/chat-sessions")
-@login_required("farmer")
 def chat_sessions():
-    user = current_user()
-    return jsonify({"sessions": _list_chat_sessions(user["uid"])})
+    return jsonify({"sessions": _list_chat_sessions(_guest_uid())})
 
 
 @bp.route("/chat-sessions/<session_id>")
-@login_required("farmer")
 def chat_session_detail(session_id):
-    user = current_user()
-    session = _get_chat_session(user["uid"], session_id)
-    if session is None:
+    chat = _get_chat_session(_guest_uid(), session_id)
+    if chat is None:
         return jsonify({"error": "not_found"}), 404
-    return jsonify(session)
+    return jsonify(chat)
 
 
 @bp.route("/chat", methods=["POST"])
-@login_required("farmer")
 def chat():
     body = request.get_json(silent=True, force=True) or {}
     raw_messages = body.get("messages")
@@ -174,9 +175,8 @@ def chat():
         return jsonify({"reply": CHAT_UNAVAILABLE_REPLY})
 
     if session_id:
-        user = current_user()
         _append_chat_messages(
-            user["uid"], session_id,
+            _guest_uid(), session_id,
             [messages[-1], {"role": "assistant", "content": reply}],
         )
 
@@ -184,7 +184,6 @@ def chat():
 
 
 @bp.route("/pest-alerts", methods=["POST"])
-@login_required("farmer")
 def pest_alerts():
     body = request.get_json(silent=True, force=True) or {}
     lat = body.get("lat")
