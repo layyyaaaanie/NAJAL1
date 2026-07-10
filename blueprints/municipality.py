@@ -1,65 +1,30 @@
-from flask import Blueprint, render_template, request, redirect, url_for, jsonify
+from flask import Blueprint, render_template, request, jsonify
 
 from auth import login_required
-from firebase_client import db
 from services.neighborhoods import (
     NEIGHBORHOODS, OTHER_NEIGHBORHOODS, NEED_TAG_LABEL, by_id, pick_recommendation,
 )
 from services.weather import fetch_municipality_weather, municipality_weather_strip
+from services.city_advisor import (
+    generate_plan, chat_reply, is_configured, AdvisorError,
+)
 
 bp = Blueprint("municipality", __name__, url_prefix="/municipality")
 
-REQUESTS_COLLECTION = "municipalityRequests"
-TYPE_LABELS = {"tree": "طلب تشجير 🌳", "permit": "ترخيص قص شجرة ✂️", "report": "بلاغ ضرر ⚠️"}
-STATUS_LABELS = {"pending": "قيد المراجعة", "approved": "مقبول", "rejected": "مرفوض"}
-
-SEED_REQUESTS = [
-    {"id": "r1", "name": "عبدالله الجهني", "districtId": "ulya", "type": "tree", "date": "قبل يومين", "status": "pending"},
-    {"id": "r2", "name": "منيرة العتيبي", "districtId": "jumayana", "type": "tree", "date": "قبل 3 أيام", "status": "pending"},
-    {"id": "r3", "name": "سعود القحطاني", "districtId": "naqeSharqi", "type": "permit", "date": "قبل يوم", "status": "pending"},
-    {"id": "r4", "name": "هيا الدوسري", "districtId": "mishaal", "type": "report", "date": "اليوم", "status": "pending"},
-    {"id": "r5", "name": "ماجد الشمري", "districtId": "subaikhiya", "type": "tree", "date": "قبل أسبوع", "status": "approved"},
-    {"id": "r6", "name": "نورة السبيعي", "districtId": "bishrRawda", "type": "tree", "date": "قبل يومين", "status": "pending"},
-    {"id": "r7", "name": "فهد المطيري", "districtId": "iskan", "type": "permit", "date": "قبل 4 أيام", "status": "rejected"},
-]
-
-
-def _ensure_seed_requests():
-    existing = list(db().collection(REQUESTS_COLLECTION).limit(1).stream())
-    if existing:
-        return
-    batch = db().batch()
-    for req in SEED_REQUESTS:
-        ref = db().collection(REQUESTS_COLLECTION).document(req["id"])
-        batch.set(ref, {k: v for k, v in req.items() if k != "id"})
-    batch.commit()
-
-
-def _load_requests():
-    docs = db().collection(REQUESTS_COLLECTION).stream()
-    return [{"id": d.id, **d.to_dict()} for d in docs]
+ADVISOR_NOT_CONFIGURED_REPLY = "المستشار الذكي غير مفعّل بعد، لازم يتم إعداد مفتاح OpenAI على الخادم أولًا."
+ADVISOR_UNAVAILABLE_REPLY = "حدثت مشكلة بالاتصال بالمستشار الذكي، حاول مرة أخرى بعد قليل."
+CHAT_HISTORY_LIMIT = 20
+CHAT_MESSAGE_MAX_CHARS = 2000
 
 
 @bp.route("")
 @login_required("municipality")
 def dashboard():
-    _ensure_seed_requests()
     weather = fetch_municipality_weather()
 
     counts = {"high": 0, "mid": 0, "low": 0}
     for n in NEIGHBORHOODS:
         counts[n["category"]] += 1
-
-    requests_ = _load_requests()
-    for r in requests_:
-        district = by_id(r["districtId"])
-        r["district_name"] = district["name"]
-        r["type_label"] = TYPE_LABELS[r["type"]]
-        r["status_label"] = STATUS_LABELS[r["status"]]
-        if r["type"] == "tree" and r["status"] == "approved":
-            r["recommendation"] = pick_recommendation(district, weather)
-        else:
-            r["recommendation"] = None
 
     return render_template(
         "municipality.html",
@@ -68,7 +33,6 @@ def dashboard():
         other_neighborhoods=OTHER_NEIGHBORHOODS,
         counts=counts,
         weather_strip=municipality_weather_strip(weather),
-        requests=requests_,
     )
 
 
@@ -88,15 +52,47 @@ def recommendation(district_id):
     })
 
 
-@bp.route("/requests/<request_id>/approve", methods=["POST"])
+@bp.route("/generate-plan", methods=["POST"])
 @login_required("municipality")
-def approve_request(request_id):
-    db().collection(REQUESTS_COLLECTION).document(request_id).update({"status": "approved"})
-    return redirect(url_for("municipality.dashboard"))
+def generate_plan_route():
+    if not is_configured():
+        return jsonify({"error": "not_configured", "message": ADVISOR_NOT_CONFIGURED_REPLY}), 200
+    weather = fetch_municipality_weather()
+    try:
+        plan = generate_plan(weather)
+    except AdvisorError:
+        return jsonify({"error": "unavailable", "message": ADVISOR_UNAVAILABLE_REPLY}), 200
+    return jsonify({"plan": plan})
 
 
-@bp.route("/requests/<request_id>/reject", methods=["POST"])
+@bp.route("/advisor-chat", methods=["POST"])
 @login_required("municipality")
-def reject_request(request_id):
-    db().collection(REQUESTS_COLLECTION).document(request_id).update({"status": "rejected"})
-    return redirect(url_for("municipality.dashboard"))
+def advisor_chat():
+    body = request.get_json(silent=True, force=True) or {}
+    raw_messages = body.get("messages")
+    plan_text = body.get("plan") if isinstance(body.get("plan"), str) else None
+
+    if not isinstance(raw_messages, list):
+        return jsonify({"error": "invalid_messages"}), 400
+
+    messages = []
+    for m in raw_messages[-CHAT_HISTORY_LIMIT:]:
+        if not isinstance(m, dict):
+            continue
+        role = m.get("role")
+        content = m.get("content")
+        if role in ("user", "assistant") and isinstance(content, str) and content.strip():
+            messages.append({"role": role, "content": content.strip()[:CHAT_MESSAGE_MAX_CHARS]})
+
+    if not messages:
+        return jsonify({"error": "empty_message"}), 400
+
+    if not is_configured():
+        return jsonify({"reply": ADVISOR_NOT_CONFIGURED_REPLY})
+
+    try:
+        reply = chat_reply(messages, plan_text)
+    except AdvisorError:
+        return jsonify({"reply": ADVISOR_UNAVAILABLE_REPLY})
+
+    return jsonify({"reply": reply})
