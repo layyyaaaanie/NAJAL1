@@ -1,6 +1,17 @@
+import re
 from functools import wraps
 
 from flask import session, redirect, url_for
+
+PHONE_RE = re.compile(r"0?5[0-9]{8}")
+
+
+def normalize_phone(value):
+    return "".join(ch for ch in value.strip() if ch.isdigit())
+
+
+def is_valid_saudi_phone(value):
+    return bool(PHONE_RE.fullmatch(value))
 
 
 def login_user(uid, role, name, phone):

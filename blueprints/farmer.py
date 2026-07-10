@@ -2,16 +2,20 @@ import base64
 import binascii
 import uuid
 
-from flask import Blueprint, render_template, request, jsonify, session
+from flask import Blueprint, render_template, request, jsonify, session, redirect, url_for
 from firebase_admin import firestore as admin_firestore
 
-from firebase_client import db
+from auth import login_user, logout_user, current_user, normalize_phone, is_valid_saudi_phone
+from firebase_client import (
+    db, synthetic_email, sign_in_with_password, sign_up_with_password,
+    auth_error_message, AuthError,
+)
 from services.crop_diagnosis import average_frames, diagnose, diagnose_preset
 from services.plant_vision import (
     diagnose_photo, chat_reply, is_configured, VisionError,
     NOT_CONFIGURED_RESULT, UNAVAILABLE_RESULT,
 )
-from services.pest_alerts import alerts_for_location
+from services.neighborhoods import nearest_neighborhood
 
 CHAT_HISTORY_LIMIT = 20
 CHAT_MESSAGE_MAX_CHARS = 2000
@@ -21,16 +25,24 @@ CHAT_UNAVAILABLE_REPLY = "حدثت مشكلة بالاتصال بالمساعد 
 CHAT_SESSIONS_COLLECTION = "farmerChatSessions"
 CHAT_SESSIONS_LIST_LIMIT = 20
 
+ROLE = "farmer"
+
 bp = Blueprint("farmer", __name__, url_prefix="/farmer")
 
 
+# ============ هوية المستخدم: زائر (بمعرّف جلسة) أو مزارع مسجّل دخول ============
+
 def _guest_uid():
-    """The farmer portal has no login — each browser session gets a random
-    id (stored in the Flask session cookie) so its chat history stays
-    scoped to it, without requiring an account."""
     if "guest_uid" not in session:
         session["guest_uid"] = str(uuid.uuid4())
     return session["guest_uid"]
+
+
+def _current_uid_and_name():
+    user = current_user()
+    if user and user["role"] == ROLE:
+        return user["uid"], user["name"]
+    return _guest_uid(), "زائر"
 
 
 def _decode_data_url(data_url):
@@ -41,15 +53,43 @@ def _decode_data_url(data_url):
         return None
 
 
-def _create_chat_session(uid, diagnosis):
-    ref = db().collection(CHAT_SESSIONS_COLLECTION).document()
-    ref.set({
+# ============ جلسات الفحص/المحادثة، وتتحول إلى بلاغ للبلدية عند وجود مشكلة وموقع ============
+
+def _should_report(diagnosis):
+    return diagnosis.get("status") != "not_plant" and diagnosis.get("tip_class") != "ok"
+
+
+def _create_chat_session(uid, farmer_name, diagnosis, report=None):
+    doc = {
         "uid": uid,
         "diagnosis": diagnosis,
         "messages": [],
         "createdAt": admin_firestore.SERVER_TIMESTAMP,
-    })
+    }
+    if report is not None:
+        doc.update(report)
+        doc["farmer_name"] = farmer_name
+        doc["report_status"] = "submitted"
+    ref = db().collection(CHAT_SESSIONS_COLLECTION).document()
+    ref.set(doc)
     return ref.id
+
+
+def _finalize_diagnosis(result, lat, lon):
+    uid, farmer_name = _current_uid_and_name()
+    report = None
+    if _should_report(result) and lat is not None and lon is not None:
+        neighborhood = nearest_neighborhood(lat, lon)
+        report = {
+            "location": {"lat": lat, "lon": lon},
+            "neighborhood_id": neighborhood["id"] if neighborhood else None,
+            "neighborhood_name": neighborhood["name"] if neighborhood else None,
+        }
+    result["session_id"] = _create_chat_session(uid, farmer_name, result, report)
+    if report is not None:
+        result["reported_to_municipality"] = True
+        result["neighborhood_name"] = report["neighborhood_name"]
+    return result
 
 
 def _append_chat_messages(uid, session_id, new_messages):
@@ -76,6 +116,7 @@ def _list_chat_sessions(uid, limit=CHAT_SESSIONS_LIST_LIMIT):
             "id": d.id,
             "title": (data.get("diagnosis") or {}).get("title", "—"),
             "icon": (data.get("diagnosis") or {}).get("icon", "🌿"),
+            "report_status": data.get("report_status"),
             "sort_key": created.timestamp() if created else 0,
         })
     sessions.sort(key=lambda s: s["sort_key"], reverse=True)
@@ -91,24 +132,33 @@ def _get_chat_session(uid, session_id):
     data = snap.to_dict()
     if data.get("uid") != uid:
         return None
-    return {"diagnosis": data.get("diagnosis"), "messages": data.get("messages", [])}
+    return {
+        "diagnosis": data.get("diagnosis"),
+        "messages": data.get("messages", []),
+        "report_status": data.get("report_status"),
+        "neighborhood_name": data.get("neighborhood_name"),
+    }
 
 
 @bp.route("")
 def dashboard():
-    alerts = alerts_for_location()
-    return render_template("farmer.html", alerts=alerts)
+    user = current_user()
+    is_farmer = bool(user and user["role"] == ROLE)
+    show_chooser = not is_farmer and not session.get("guest_started")
+    return render_template("farmer.html", show_chooser=show_chooser)
 
 
 @bp.route("/diagnose-crop", methods=["POST"])
 def diagnose_crop():
     body = request.get_json(silent=True, force=True) or {}
+    lat = body.get("lat")
+    lon = body.get("lon")
 
     if "sample" in body:
         result = diagnose_preset(body["sample"])
         if result is None:
             return jsonify({"error": "invalid_sample"}), 400
-        return jsonify(result)
+        return jsonify(_finalize_diagnosis(result, lat, lon))
 
     if "image" in body:
         image_bytes = _decode_data_url(body["image"])
@@ -120,25 +170,25 @@ def diagnose_crop():
             result = diagnose_photo(image_bytes)
         except VisionError:
             return jsonify(UNAVAILABLE_RESULT)
-
-        result["session_id"] = _create_chat_session(_guest_uid(), result)
-        return jsonify(result)
+        return jsonify(_finalize_diagnosis(result, lat, lon))
 
     frames = body.get("frames") or []
     if not frames:
         return jsonify({"error": "no_frames"}), 400
     ratios = average_frames(frames)
-    return jsonify(diagnose(ratios))
+    return jsonify(_finalize_diagnosis(diagnose(ratios), lat, lon))
 
 
 @bp.route("/chat-sessions")
 def chat_sessions():
-    return jsonify({"sessions": _list_chat_sessions(_guest_uid())})
+    uid, _ = _current_uid_and_name()
+    return jsonify({"sessions": _list_chat_sessions(uid)})
 
 
 @bp.route("/chat-sessions/<session_id>")
 def chat_session_detail(session_id):
-    chat = _get_chat_session(_guest_uid(), session_id)
+    uid, _ = _current_uid_and_name()
+    chat = _get_chat_session(uid, session_id)
     if chat is None:
         return jsonify({"error": "not_found"}), 404
     return jsonify(chat)
@@ -175,18 +225,107 @@ def chat():
         return jsonify({"reply": CHAT_UNAVAILABLE_REPLY})
 
     if session_id:
+        uid, _ = _current_uid_and_name()
         _append_chat_messages(
-            _guest_uid(), session_id,
+            uid, session_id,
             [messages[-1], {"role": "assistant", "content": reply}],
         )
 
     return jsonify({"reply": reply})
 
 
-@bp.route("/pest-alerts", methods=["POST"])
-def pest_alerts():
-    body = request.get_json(silent=True, force=True) or {}
-    lat = body.get("lat")
-    lon = body.get("lon")
-    alerts = alerts_for_location(lat, lon)
-    return jsonify({"alerts": alerts, "located": lat is not None and lon is not None})
+@bp.route("/continue-guest", methods=["POST"])
+def continue_guest():
+    _guest_uid()
+    session["guest_started"] = True
+    return ("", 204)
+
+
+# ============ حساب مزارع اختياري — نفس نمط تسجيل دخول البلدية، لكن يبقى المزارع
+# قادرًا على استخدام الصفحة كزائر بدون أي حساب ============
+
+def _render_auth(active_tab, **overrides):
+    ctx = {
+        "active_tab": active_tab,
+        "login_error": None, "login_phone": "",
+        "signup_error": None, "signup_name": "", "signup_phone": "",
+    }
+    ctx.update(overrides)
+    return render_template("farmer_auth.html", **ctx)
+
+
+@bp.route("/login")
+def login_screen():
+    return _render_auth("login")
+
+
+@bp.route("/auth/login", methods=["POST"])
+def auth_login():
+    phone = normalize_phone(request.form.get("phone", ""))
+    password = request.form.get("password", "")
+
+    if not is_valid_saudi_phone(phone):
+        return _render_auth("login", login_error="أدخل رقم جوال سعودي صحيح (05xxxxxxxx)", login_phone=phone)
+    if len(password) < 4:
+        return _render_auth("login", login_error="أدخل كلمة المرور", login_phone=phone)
+
+    email = synthetic_email(phone, ROLE)
+    try:
+        result = sign_in_with_password(email, password)
+    except AuthError as e:
+        return _render_auth("login", login_error=auth_error_message(e.code), login_phone=phone)
+
+    uid = result["localId"]
+    profile_snap = db().collection("users").document(uid).get()
+    if not profile_snap.exists or profile_snap.to_dict().get("role") != ROLE:
+        return _render_auth(
+            "login",
+            login_error=auth_error_message("INVALID_LOGIN_CREDENTIALS"),
+            login_phone=phone,
+        )
+
+    profile = profile_snap.to_dict()
+    login_user(uid, ROLE, profile["name"], profile["phone"])
+    return redirect(url_for("farmer.dashboard"))
+
+
+@bp.route("/auth/signup", methods=["POST"])
+def auth_signup():
+    name = request.form.get("name", "").strip()
+    phone = normalize_phone(request.form.get("phone", ""))
+    password = request.form.get("password", "")
+    password2 = request.form.get("password2", "")
+
+    def error(msg):
+        return _render_auth("signup", signup_error=msg, signup_name=name, signup_phone=phone)
+
+    if len(name) < 3:
+        return error("أدخل اسمك كاملًا")
+    if not is_valid_saudi_phone(phone):
+        return error("أدخل رقم جوال سعودي صحيح (05xxxxxxxx)")
+    if len(password) < 8:
+        return error("كلمة المرور يجب ألا تقل عن 8 أحرف")
+    if password != password2:
+        return error("كلمتا المرور غير متطابقتين")
+
+    email = synthetic_email(phone, ROLE)
+    try:
+        result = sign_up_with_password(email, password)
+    except AuthError as e:
+        return error(auth_error_message(e.code))
+
+    uid = result["localId"]
+    db().collection("users").document(uid).set({
+        "name": name,
+        "phone": phone,
+        "role": ROLE,
+        "createdAt": admin_firestore.SERVER_TIMESTAMP,
+    })
+    login_user(uid, ROLE, name, phone)
+    return redirect(url_for("farmer.dashboard"))
+
+
+@bp.route("/auth/logout", methods=["POST"])
+def auth_logout():
+    logout_user()
+    return redirect(url_for("farmer.dashboard"))

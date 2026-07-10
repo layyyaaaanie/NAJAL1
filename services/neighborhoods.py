@@ -1,6 +1,7 @@
 """Port of municipality.html's neighborhoods dataset, tree catalog, and
 pickRecommendation()/chooseIrrigation() scoring logic."""
 
+from services.geo import haversine_km
 from services.weather import irrigation_schedule
 
 NEIGHBORHOODS = [
@@ -58,6 +59,21 @@ _BY_ID = {n["id"]: n for n in NEIGHBORHOODS}
 
 def by_id(district_id):
     return _BY_ID.get(district_id)
+
+
+def nearest_neighborhood(lat, lon, max_km=6):
+    """Matches a farmer-reported location to a tracked neighborhood, so
+    plant-disease reports can be attributed to a real district on the
+    municipality's map. Returns None if nothing is close enough to be
+    a meaningful match (farmer reporting from outside Bureidah, etc.)."""
+    best, best_dist = None, None
+    for n in NEIGHBORHOODS:
+        dist = haversine_km(lat, lon, n["lat"], n["lon"])
+        if best_dist is None or dist < best_dist:
+            best, best_dist = n, dist
+    if best_dist is not None and best_dist <= max_km:
+        return best
+    return None
 
 
 def choose_irrigation(tree_name, district):

@@ -1,9 +1,7 @@
-import re
-
 from flask import Blueprint, render_template, request, redirect, url_for
 from firebase_admin import firestore as admin_firestore
 
-from auth import login_user, logout_user
+from auth import login_user, logout_user, normalize_phone, is_valid_saudi_phone
 from firebase_client import (
     db, synthetic_email, sign_in_with_password, sign_up_with_password,
     auth_error_message, AuthError,
@@ -12,16 +10,6 @@ from firebase_client import (
 bp = Blueprint("index", __name__)
 
 ROLE = "municipality"
-
-PHONE_RE = re.compile(r"0?5[0-9]{8}")
-
-
-def _normalize_phone(value):
-    return "".join(ch for ch in value.strip() if ch.isdigit())
-
-
-def _is_valid_saudi_phone(value):
-    return bool(PHONE_RE.fullmatch(value))
 
 
 def _render(active_tab, **overrides):
@@ -41,10 +29,10 @@ def role_screen():
 
 @bp.route("/auth/login", methods=["POST"])
 def login():
-    phone = _normalize_phone(request.form.get("phone", ""))
+    phone = normalize_phone(request.form.get("phone", ""))
     password = request.form.get("password", "")
 
-    if not _is_valid_saudi_phone(phone):
+    if not is_valid_saudi_phone(phone):
         return _render("login", login_error="أدخل رقم جوال سعودي صحيح (05xxxxxxxx)", login_phone=phone)
     if len(password) < 4:
         return _render("login", login_error="أدخل كلمة المرور", login_phone=phone)
@@ -72,7 +60,7 @@ def login():
 @bp.route("/auth/signup", methods=["POST"])
 def signup():
     name = request.form.get("name", "").strip()
-    phone = _normalize_phone(request.form.get("phone", ""))
+    phone = normalize_phone(request.form.get("phone", ""))
     password = request.form.get("password", "")
     password2 = request.form.get("password2", "")
 
@@ -81,7 +69,7 @@ def signup():
 
     if len(name) < 3:
         return error("أدخل اسمك كاملًا")
-    if not _is_valid_saudi_phone(phone):
+    if not is_valid_saudi_phone(phone):
         return error("أدخل رقم جوال سعودي صحيح (05xxxxxxxx)")
     if len(password) < 8:
         return error("كلمة المرور يجب ألا تقل عن 8 أحرف")

@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+{% block title %}نَجَلَ | دخول المزارع{% endblock %}
+
+{% block extra_style %}
+<style>
+  main{ flex:1; display:flex; align-items:center; justify-content:center; padding: 2.75rem 1.5rem; }
+  .page{ max-width: 1020px; width:100%; margin:0 auto; text-align:center; }
+
+  .brand{ display:flex; flex-direction:column; align-items:center; margin-bottom: .5rem; }
+  .brand-logo-img{ width: 160px; max-width: 50vw; height: auto; display:block; }
+  .brand-tagline{ font-family:'Tajawal', sans-serif; font-weight:500; font-size:.85rem; letter-spacing:.5px; color: var(--ink-soft); margin:.4rem 0 0; }
+
+  .circuit-divider{ width:220px; height:18px; margin: 1.5rem auto; }
+  .circuit-divider path{ stroke: var(--copper); stroke-width:2; fill:none; }
+  .circuit-divider circle{ fill: var(--olive); }
+
+  .auth-wrap{ max-width:420px; width:100%; margin:0 auto; }
+  .auth-wrap h1{ font-family:'Cairo',sans-serif; font-weight:800; font-size:1.4rem; margin:0 0 .25rem; }
+  .role-hint{ color:var(--ink-soft); font-size:.85rem; margin:0 0 1.5rem; }
+
+  .auth-card{ background: var(--card-bg); border:1px solid var(--border); border-radius:22px; padding:1.75rem; box-shadow: var(--shadow); text-align:start; }
+
+  .tabs{ display:flex; background:#fff; border:1px solid var(--border); border-radius:999px; padding:4px; margin-bottom:1.5rem; }
+  .tab-btn{
+    flex:1; border:none; background:transparent; font-family:'Cairo',sans-serif; font-weight:700;
+    font-size:.9rem; padding:.6rem 0; border-radius:999px; cursor:pointer; color:var(--ink-soft);
+    transition: background .2s ease, color .2s ease;
+  }
+  .tab-btn.active{ background: var(--olive); color:#fff; }
+
+  form.auth-form{ display:none; flex-direction:column; gap:1rem; }
+  form.auth-form.active{ display:flex; }
+
+  label{ font-size:.85rem; font-weight:700; color:var(--ink); margin-bottom:.35rem; display:block; }
+  .field{ display:flex; flex-direction:column; }
+  input[type="text"], input[type="password"], input[type="tel"]{
+    font-family:'Tajawal',sans-serif; font-size:.95rem; padding:.75rem .9rem;
+    border-radius:12px; border:1.5px solid var(--border); background:#fff; color:var(--ink);
+    direction:rtl; text-align:right;
+  }
+  input:focus{ outline:none; border-color:var(--olive); box-shadow:0 0 0 3px rgba(85,105,47,0.12); }
+
+  .pass-wrap{ position:relative; }
+  .pass-wrap input{ width:100%; padding-left:2.6rem; }
+  .toggle-eye{ position:absolute; left:.6rem; top:50%; transform:translateY(-50%); background:none; border:none; cursor:pointer; color:var(--ink-soft); font-size:.85rem; padding:.2rem; }
+  .hint{ font-size:.72rem; color:var(--ink-soft); margin-top:.3rem; }
+
+  .submit-btn{
+    font-family:'Cairo',sans-serif; font-weight:700; font-size:.95rem; background: var(--olive); color:#fff;
+    border:none; border-radius:999px; padding:.85rem 1.5rem; cursor:pointer; margin-top:.4rem;
+    transition: background .2s ease, transform .2s ease;
+  }
+  .submit-btn:hover{ background: var(--ink); transform: translateY(-1px); }
+
+  .msg{ font-size:.82rem; border-radius:10px; padding:.6rem .85rem; margin-top:-.3rem; }
+  .msg.error{ background:rgba(179,67,46,0.1); color:var(--danger); }
+
+  .back-text-link{
+    display:block; text-align:center; font-size:.78rem; color:var(--ink-soft);
+    margin-top:1rem; text-decoration:underline; background:none; border:none; cursor:pointer; width:100%;
+    font-family:'Tajawal',sans-serif;
+  }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="frieze frieze--accent" aria-hidden="true"></div>
+
+<main>
+  <div class="page">
+
+    <div class="brand">
+      <img class="brand-logo-img" src="{{ url_for('static', filename='img/najal-logo.png') }}" alt="شعار نجلَ">
+      <p class="brand-tagline">حلول الزراعة الذكية للقصيم</p>
+    </div>
+
+    <svg class="circuit-divider" viewBox="0 0 220 18" aria-hidden="true">
+      <path d="M0 9H80 V4 H110 V14 H140 V9 H220"/>
+      <circle cx="110" cy="9" r="4"/>
+    </svg>
+
+    <div class="auth-wrap">
+      <img src="{{ url_for('static', filename='img/najal-logo.png') }}" alt="" style="width:64px;margin-bottom:.5rem;" aria-hidden="true">
+      <h1 id="pageTitle">{{ 'إنشاء حساب جديد' if active_tab == 'signup' else 'تسجيل الدخول' }}</h1>
+      <p class="role-hint">🌾 لحفظ فحوصاتك ومتابعة حالة بلاغاتك عند البلدية، سجّل دخولك أو أنشئ حسابًا جديدًا</p>
+
+      <div class="auth-card">
+        <div class="tabs">
+          <button type="button" class="tab-btn {{ 'active' if active_tab != 'signup' else '' }}" data-tab="login">تسجيل الدخول</button>
+          <button type="button" class="tab-btn {{ 'active' if active_tab == 'signup' else '' }}" data-tab="signup">إنشاء حساب جديد</button>
+        </div>
+
+        <form id="loginForm" class="auth-form {{ 'active' if active_tab != 'signup' else '' }}" method="post" action="{{ url_for('farmer.auth_login') }}" novalidate>
+          <div class="field">
+            <label for="loginPhone">رقم الجوال</label>
+            <input type="tel" id="loginPhone" name="phone" value="{{ login_phone }}" placeholder="05xxxxxxxx" inputmode="numeric" autocomplete="tel" required>
+          </div>
+          <div class="field">
+            <label for="loginPassword">كلمة المرور</label>
+            <div class="pass-wrap">
+              <input type="password" id="loginPassword" name="password" placeholder="••••••••" autocomplete="current-password" required>
+              <button type="button" class="toggle-eye" data-target="loginPassword">إظهار</button>
+            </div>
+          </div>
+          {% if login_error %}<p class="msg error">{{ login_error }}</p>{% endif %}
+          <button type="submit" class="submit-btn">دخول</button>
+        </form>
+
+        <form id="signupForm" class="auth-form {{ 'active' if active_tab == 'signup' else '' }}" method="post" action="{{ url_for('farmer.auth_signup') }}" novalidate>
+          <div class="field">
+            <label for="signupName">الاسم الكامل</label>
+            <input type="text" id="signupName" name="name" value="{{ signup_name }}" placeholder="اسمك الثلاثي" autocomplete="name" required>
+          </div>
+          <div class="field">
+            <label for="signupPhone">رقم الجوال</label>
+            <input type="tel" id="signupPhone" name="phone" value="{{ signup_phone }}" placeholder="05xxxxxxxx" inputmode="numeric" autocomplete="tel" required>
+            <span class="hint">يُستخدم لتسجيل الدخول لاحقًا، ولن يُعرض لأي جهة أخرى</span>
+          </div>
+          <div class="field">
+            <label for="signupPassword">كلمة المرور</label>
+            <div class="pass-wrap">
+              <input type="password" id="signupPassword" name="password" placeholder="8 أحرف على الأقل" autocomplete="new-password" required>
+              <button type="button" class="toggle-eye" data-target="signupPassword">إظهار</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="signupPassword2">تأكيد كلمة المرور</label>
+            <div class="pass-wrap">
+              <input type="password" id="signupPassword2" name="password2" placeholder="أعد كتابة كلمة المرور" autocomplete="new-password" required>
+              <button type="button" class="toggle-eye" data-target="signupPassword2">إظهار</button>
+            </div>
+          </div>
+          {% if signup_error %}<p class="msg error">{{ signup_error }}</p>{% endif %}
+          <button type="submit" class="submit-btn">إنشاء الحساب والدخول</button>
+        </form>
+
+        <a class="back-text-link" href="{{ url_for('farmer.dashboard') }}">→ رجوع، بدون تسجيل (كزائر)</a>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<div class="frieze frieze--accent" aria-hidden="true"></div>
+
+<script>
+  const tabBtns = document.querySelectorAll('.tab-btn');
+  const authForms = { login: document.getElementById('loginForm'), signup: document.getElementById('signupForm') };
+  tabBtns.forEach(btn => {
+    btn.addEventListener('click', () => {
+      tabBtns.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      Object.values(authForms).forEach(f => f.classList.remove('active'));
+      authForms[btn.dataset.tab].classList.add('active');
+      document.getElementById('pageTitle').textContent = btn.dataset.tab === 'login' ? 'تسجيل الدخول' : 'إنشاء حساب جديد';
+    });
+  });
+
+  document.querySelectorAll('.toggle-eye').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const input = document.getElementById(btn.dataset.target);
+      const show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      btn.textContent = show ? 'إخفاء' : 'إظهار';
+    });
+  });
+</script>
+{% endblock %}

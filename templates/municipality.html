@@ -63,6 +63,24 @@
   }
   .chat-input-row input[type="text"]:focus{ outline:2px solid var(--teal); border-color:var(--teal); }
   .chat-input-row button[type="submit"]{ flex-shrink:0; padding:.6rem 1.2rem; }
+
+  /* ===== بلاغات المزارعين ===== */
+  .reports-card{ margin-top:1.25rem; grid-column:1; }
+  .reports-list{ display:flex; flex-direction:column; gap:.6rem; max-height:420px; overflow-y:auto; padding-inline-end:.2rem; }
+  .report-item{ display:flex; align-items:center; gap:.75rem; background:#fff; border:1px solid var(--border); border-radius:14px; padding:.75rem 1rem; }
+  .report-item.is-reviewed{ opacity:.65; }
+  .report-icon{ font-size:1.4rem; flex-shrink:0; }
+  .report-body{ flex:1; min-width:0; }
+  .report-title{ font-family:'Cairo',sans-serif; font-weight:700; font-size:.88rem; margin-bottom:.15rem; }
+  .report-meta{ font-size:.75rem; color:var(--ink-soft); }
+  .resolve-btn{
+    flex-shrink:0; font-family:'Tajawal',sans-serif; font-size:.75rem; font-weight:500;
+    background:#fff; border:1.5px solid var(--border); color:var(--ink); border-radius:999px;
+    padding:.4rem .8rem; cursor:pointer; transition: border-color .2s ease;
+  }
+  .resolve-btn:hover:not(:disabled){ border-color: var(--teal); }
+  .resolve-btn:disabled{ opacity:.5; cursor:not-allowed; }
+  .resolved-badge{ flex-shrink:0; font-size:.72rem; color:var(--safe); font-weight:700; white-space:nowrap; }
 </style>
 {% endblock %}
 
@@ -130,6 +148,39 @@
       </form>
     </div>
   </aside>
+
+  <!-- ================= بلاغات المزارعين ================= -->
+  <section class="card reports-card">
+    <div class="card-head">
+      <span class="card-icon">🚨</span>
+      <h2>بلاغات المزارعين عن أمراض النبات</h2>
+    </div>
+
+    <p class="advisor-intro">بلاغات فعلية من مزارعي القصيم عبر لوحة المزارع (بموقع مطابق لأقرب حي)، تُستخدم أيضًا كمُدخل مباشر لمستشار التخطيط الذكي أعلاه.</p>
+
+    {% if reports %}
+    <div class="reports-list" id="reportsList">
+      {% for r in reports %}
+      <div class="report-item {{ 'is-reviewed' if r.report_status == 'reviewed' else '' }}" data-report-id="{{ r.id }}">
+        <span class="report-icon">{{ r.diagnosis.icon }}</span>
+        <div class="report-body">
+          <div class="report-title">{{ r.diagnosis.title }}</div>
+          <div class="report-meta">📍 {{ r.neighborhood_name or 'موقع غير محدد' }} · 🧑‍🌾 {{ r.farmer_name }}</div>
+        </div>
+        {% if r.report_status == 'submitted' %}
+        <button type="button" class="resolve-btn" data-report-id="{{ r.id }}">تمت المعالجة</button>
+        {% else %}
+        <span class="resolved-badge">✅ تمت المعالجة</span>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+    {% else %}
+    <div class="advisor-empty">
+      <p>لا توجد بلاغات من المزارعين حتى الآن.</p>
+    </div>
+    {% endif %}
+  </section>
 
 </div>
 {% endblock %}
@@ -221,6 +272,22 @@ document.getElementById('advisorChatForm').addEventListener('submit', async (e) 
   }finally{
     input.disabled = false;
     input.focus();
+  }
+});
+
+/* ============ بلاغات المزارعين: تحديد بلاغ كمُعالَج عبر /municipality/reports/<id>/resolve ============ */
+document.getElementById('reportsList')?.addEventListener('click', async (e) => {
+  const btn = e.target.closest('.resolve-btn');
+  if(!btn) return;
+  btn.disabled = true;
+  const url = {{ url_for('municipality.resolve_report', report_id='__ID__')|tojson }}.replace('__ID__', btn.dataset.reportId);
+  try{
+    const res = await fetch(url, { method: 'POST' });
+    if(!res.ok) throw new Error('failed');
+    btn.closest('.report-item').classList.add('is-reviewed');
+    btn.outerHTML = '<span class="resolved-badge">✅ تمت المعالجة</span>';
+  }catch(err){
+    btn.disabled = false;
   }
 });
 </script>

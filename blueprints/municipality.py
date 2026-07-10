@@ -1,6 +1,8 @@
 from flask import Blueprint, render_template, request, jsonify
+from firebase_admin import firestore as admin_firestore
 
 from auth import login_required
+from firebase_client import db
 from services.neighborhoods import (
     NEIGHBORHOODS, OTHER_NEIGHBORHOODS, NEED_TAG_LABEL, by_id, pick_recommendation,
 )
@@ -15,6 +17,37 @@ ADVISOR_NOT_CONFIGURED_REPLY = "المستشار الذكي غير مفعّل ب
 ADVISOR_UNAVAILABLE_REPLY = "حدثت مشكلة بالاتصال بالمستشار الذكي، حاول مرة أخرى بعد قليل."
 CHAT_HISTORY_LIMIT = 20
 CHAT_MESSAGE_MAX_CHARS = 2000
+
+REPORTS_COLLECTION = "farmerChatSessions"
+REPORTS_LIST_LIMIT = 15
+
+
+def _list_reports(limit=REPORTS_LIST_LIMIT):
+    """Real plant-disease reports filed by farmers (guest or logged-in) via
+    /farmer/diagnose-crop, surfaced here so the municipality — and the AI
+    advisor's plan — react to actual reported problems, not just the
+    static neighborhood dataset."""
+    docs = (
+        db().collection(REPORTS_COLLECTION)
+        .where("report_status", "in", ["submitted", "reviewed"])
+        .stream()
+    )
+    reports = []
+    for d in docs:
+        data = d.to_dict()
+        created = data.get("createdAt")
+        reports.append({
+            "id": d.id,
+            "diagnosis": data.get("diagnosis") or {},
+            "farmer_name": data.get("farmer_name", "زائر"),
+            "neighborhood_name": data.get("neighborhood_name"),
+            "report_status": data.get("report_status"),
+            "sort_key": created.timestamp() if created else 0,
+        })
+    reports.sort(key=lambda r: r["sort_key"], reverse=True)
+    for r in reports:
+        del r["sort_key"]
+    return reports[:limit]
 
 
 @bp.route("")
@@ -33,6 +66,7 @@ def dashboard():
         other_neighborhoods=OTHER_NEIGHBORHOODS,
         counts=counts,
         weather_strip=municipality_weather_strip(weather),
+        reports=_list_reports(),
     )
 
 
@@ -58,11 +92,23 @@ def generate_plan_route():
     if not is_configured():
         return jsonify({"error": "not_configured", "message": ADVISOR_NOT_CONFIGURED_REPLY}), 200
     weather = fetch_municipality_weather()
+    open_reports = [r for r in _list_reports() if r["report_status"] == "submitted"]
     try:
-        plan = generate_plan(weather)
+        plan = generate_plan(weather, open_reports)
     except AdvisorError:
         return jsonify({"error": "unavailable", "message": ADVISOR_UNAVAILABLE_REPLY}), 200
     return jsonify({"plan": plan})
+
+
+@bp.route("/reports/<report_id>/resolve", methods=["POST"])
+@login_required("municipality")
+def resolve_report(report_id):
+    ref = db().collection(REPORTS_COLLECTION).document(report_id)
+    snap = ref.get()
+    if not snap.exists or not snap.to_dict().get("report_status"):
+        return jsonify({"error": "not_found"}), 404
+    ref.update({"report_status": "reviewed", "reviewedAt": admin_firestore.SERVER_TIMESTAMP})
+    return jsonify({"ok": True})
 
 
 @bp.route("/advisor-chat", methods=["POST"])

@@ -4,7 +4,7 @@
 {% block topbar_class %}topbar--accent{% endblock %}
 {% block brand_label %}لوحة المزارع{% endblock %}
 {% block page_title %}أهلًا بك أيها المزارع 🌾{% endblock %}
-{% block page_subtitle %}افحص محصولك، وتابع تنبيهات المزارع القريبة منك.{% endblock %}
+{% block page_subtitle %}صوّر نبتتك واحصل على تشخيص فوري، وإذا فيها مشكلة يوصل بلاغك مباشرة لبلدية بريدة.{% endblock %}
 
 {% block extra_style %}
 <style>
@@ -17,12 +17,14 @@
   .chat-session-item{
     text-align:start; font-family:'Tajawal',sans-serif; font-size:.7rem; background:#fff;
     border:1px solid var(--border); border-radius:8px; padding:.4rem .5rem; cursor:pointer;
-    display:flex; align-items:center; gap:.3rem; line-height:1.35; width:100%; min-width:0;
+    display:flex; align-items:center; gap:.3rem; line-height:1.35; width:100%; min-width:0; position:relative;
   }
   .chat-session-item span:last-child{ overflow:hidden; text-overflow:ellipsis; white-space:nowrap; min-width:0; }
   .chat-session-item:hover{ border-color:var(--olive); }
   .chat-session-item.active{ border-color:var(--olive); background: rgba(85,105,47,0.08); font-weight:700; }
   .chat-sessions-empty{ font-size:.68rem; color:var(--ink-soft); margin:0; line-height:1.5; }
+  .report-dot{ width:7px; height:7px; border-radius:50%; background:var(--danger); flex-shrink:0; }
+  .report-dot.reviewed{ background:var(--safe); }
 
   .plant-check-main{ flex:1; min-width:0; }
 
@@ -38,6 +40,8 @@
   .diag-treatment{ background: rgba(192,138,78,0.12); color:#8a5f2c; border-radius:12px; padding:.7rem .9rem; font-size:.85rem; line-height:1.7; margin:0; }
   .diag-treatment.ok{ background: rgba(44,91,84,0.08); color:var(--teal); }
   .diag-disclaimer{ font-size:.72rem; color:var(--ink-soft); margin-top:.7rem; line-height:1.6; }
+  .diag-report-note{ font-size:.78rem; border-radius:10px; padding:.6rem .85rem; margin-top:.7rem; line-height:1.6; background: rgba(217,164,65,0.16); color:#8a5f2c; }
+  .diag-report-note.reviewed{ background: rgba(76,122,69,0.14); color:var(--safe); }
 
   .chat-box{ margin-top:1.25rem; border-top:1px dashed var(--border); padding-top:1rem; }
   .chat-title{ font-family:'Cairo',sans-serif; font-weight:700; font-size:.85rem; margin:0 0 .6rem; }
@@ -70,22 +74,38 @@
     .chat-session-item{ flex-shrink:0; max-width:150px; }
   }
 
-  .alert-item{ display:flex; gap:.9rem; align-items:flex-start; background:#fff; border:1px solid var(--border); border-radius:14px; padding:1rem 1.1rem; margin-bottom:.75rem; }
-  .alert-item.severity-high{ border-right:4px solid var(--danger); }
-  .alert-item.severity-mid{ border-right:4px solid var(--copper); }
-  .alert-item.severity-low{ border-right:4px solid var(--olive); }
-  .alert-icon{ font-size:1.6rem; flex-shrink:0; }
-  .alert-title{ font-family:'Cairo',sans-serif; font-weight:800; font-size:.95rem; margin-bottom:.2rem; }
-  .alert-dist{ font-size:.78rem; color:var(--ink-soft); margin-bottom:.5rem; }
-  .alert-tip{ font-size:.82rem; color:var(--ink); line-height:1.7; }
-
-  .locate-row{ display:flex; align-items:center; gap:.75rem; margin-bottom:1.25rem; flex-wrap:wrap; }
-  .locate-status{ font-size:.8rem; color:var(--ink-soft); }
+  /* ===== شاشة الاختيار: زائر أو تسجيل دخول ===== */
+  .chooser-overlay{
+    position:fixed; inset:0; background:rgba(38,51,44,0.55); backdrop-filter:blur(2px);
+    display:flex; align-items:center; justify-content:center; padding:1.5rem; z-index:60;
+  }
+  .chooser-card{
+    background:var(--card-bg); border-radius:22px; padding:2rem 1.75rem; max-width:400px; width:100%;
+    text-align:center; box-shadow:var(--shadow);
+  }
+  .chooser-card h2{ font-family:'Cairo',sans-serif; font-weight:800; font-size:1.2rem; margin:.5rem 0 .5rem; }
+  .chooser-card p{ color:var(--ink-soft); font-size:.85rem; line-height:1.8; margin:0 0 1.5rem; }
+  .chooser-actions{ display:flex; flex-direction:column; gap:.7rem; }
+  .chooser-actions a{ text-decoration:none; }
 </style>
 {% endblock %}
 
 {% block main %}
-<div class="feature-grid cols-2">
+{% if show_chooser %}
+<div class="chooser-overlay" id="chooserOverlay">
+  <div class="chooser-card">
+    <img src="{{ url_for('static', filename='img/najal-logo.png') }}" alt="" style="width:56px;">
+    <h2>وش تحب تسوي؟</h2>
+    <p>تقدر تكمل كزائر لتجربة سريعة، أو تسجل دخول عشان تحفظ فحوصاتك وتتابع حالة بلاغاتك عند البلدية أول بأول.</p>
+    <div class="chooser-actions">
+      <button type="button" class="btn-primary" id="continueGuestBtn">متابعة كزائر</button>
+      <a class="btn-accent btn-accent--olive" href="{{ url_for('farmer.login_screen') }}">تسجيل الدخول / إنشاء حساب</a>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<div class="feature-grid">
 
   <!-- ================= فحص المحصول بالرؤية الحاسوبية ================= -->
   <section class="feature-card">
@@ -95,7 +115,7 @@
       </span>
       <div>
         <h2>🔍 فحص النبتة بالذكاء الاصطناعي</h2>
-        <p>صوّر النخلة أو أي نبتة، والذكاء الاصطناعي يفحصها ويحدد إذا كانت سليمة أو فيها مشكلة ظاهرة.</p>
+        <p>صوّر النخلة أو أي نبتة، والذكاء الاصطناعي يفحصها ويحدد إذا كانت سليمة أو فيها مشكلة ظاهرة. عند وجود مشكلة وموقع معروف، يتحول الفحص تلقائيًا لبلاغ يصل لبلدية بريدة.</p>
       </div>
     </div>
 
@@ -129,6 +149,7 @@
               <p class="diag-section-label">💊 العلاج المقترح</p>
               <p class="diag-treatment" id="diagTreatment">—</p>
             </div>
+            <p class="diag-report-note" id="diagReportNote" hidden></p>
             <p class="diag-disclaimer">فحص أولي فقط، لا يغني عن استشارة مختص.</p>
           </div>
 
@@ -160,45 +181,6 @@
     </div>
   </section>
 
-  <!-- ================= التنبيهات الاستباقية ================= -->
-  <section class="feature-card">
-    <div class="feature-head">
-      <span class="feature-icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none"><path d="M12 3a5 5 0 0 0-5 5v3.5L5 15h14l-2-3.5V8a5 5 0 0 0-5-5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="M10 18a2 2 0 0 0 4 0" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-      </span>
-      <div>
-        <h2>🚨 تنبيهات المزارع القريبة</h2>
-        <p>إشعار فوري عند رصد آفة قريبة، مع خطوات الوقاية.</p>
-      </div>
-    </div>
-
-    <div class="locate-row">
-      <button class="btn-primary" id="locateBtn" type="button">📍 احسب المسافة الفعلية من موقعي</button>
-      <span class="locate-status" id="locateStatus">حاليًا نعرض مسافات تقريبية تجريبية</span>
-    </div>
-
-    <div id="alertsList">
-      {% for o in alerts %}
-      <div class="alert-item severity-{{ o.severity }}">
-        <span class="alert-icon">{{ o.icon }}</span>
-        <div>
-          <div class="alert-title">تنبيه: تم رصد {{ o.name }} — خطورة {{ o.severity_label }}</div>
-          <div class="alert-dist">📍 على بعد ~{{ '%.1f'|format(o.dist) }} كم من مزرعتك (تقريبي)</div>
-          <div class="alert-tip">{{ o.tip }}</div>
-        </div>
-      </div>
-      {% endfor %}
-    </div>
-
-    <div class="toggle-row">
-      <label class="switch">
-        <input type="checkbox" id="pushToggle" checked>
-        <span class="slider"></span>
-      </label>
-      <span>تفعيل التنبيهات الفورية (Push) على جهازي عند رصد أي آفة قريبة</span>
-    </div>
-  </section>
-
 </div>
 {% endblock %}
 
@@ -213,6 +195,25 @@ function showToast(msg){
   showToast._t = setTimeout(() => toastEl.classList.remove('show'), 3200);
 }
 
+/* ============ زائر أو تسجيل دخول ============ */
+const chooserOverlay = document.getElementById('chooserOverlay');
+document.getElementById('continueGuestBtn')?.addEventListener('click', async () => {
+  try{ await fetch({{ url_for('farmer.continue_guest')|tojson }}, { method: 'POST' }); }
+  finally{ chooserOverlay.remove(); }
+});
+
+/* ============ محاولة صامتة لجلب الموقع، تُرفق مع أي فحص عشان تتحول
+   المشاكل المكتشفة إلى بلاغ حقيقي للبلدية على الحي الأقرب ============ */
+let lastCoords = null;
+if(navigator.geolocation){
+  navigator.geolocation.getCurrentPosition(
+    (pos) => { lastCoords = { lat: pos.coords.latitude, lon: pos.coords.longitude }; },
+    () => { /* تجاهل — البلاغ ببساطة ما يترفق بموقع */ },
+    { timeout: 6000 }
+  );
+}
+function coordsPayload(){ return lastCoords ? { lat: lastCoords.lat, lon: lastCoords.lon } : {}; }
+
 /* ============ فحص المحصول: كل التصنيف يُنفَّذ في Python عبر /farmer/diagnose-crop ============ */
 const manualRow = document.getElementById('manualRow');
 const captureProgress = document.getElementById('captureProgress');
@@ -224,6 +225,7 @@ const diagTitle = document.getElementById('diagTitle');
 const diagConfidence = document.getElementById('diagConfidence');
 const diagDescription = document.getElementById('diagDescription');
 const diagTreatment = document.getElementById('diagTreatment');
+const diagReportNote = document.getElementById('diagReportNote');
 const chatInputEl = document.getElementById('chatInput');
 
 let lastDiagnosis = null;
@@ -238,6 +240,19 @@ function showDiagnosisContent(){
   chatInputEl.placeholder = 'اكتب سؤالك هنا...';
 }
 
+function setReportNote({ reported, neighborhoodName, reviewed }){
+  if(!reported){
+    diagReportNote.hidden = true;
+    return;
+  }
+  diagReportNote.hidden = false;
+  diagReportNote.className = 'diag-report-note' + (reviewed ? ' reviewed' : '');
+  const place = neighborhoodName ? `حي ${neighborhoodName}` : 'موقعك';
+  diagReportNote.textContent = reviewed
+    ? `✅ راجعت بلدية بريدة هذا البلاغ (${place})`
+    : `📍 تم إرسال هذا البلاغ لبلدية بريدة (${place}) — بانتظار المراجعة`;
+}
+
 function renderDiagnosis(d){
   diagIcon.textContent = d.icon;
   diagTitle.textContent = d.title;
@@ -245,11 +260,11 @@ function renderDiagnosis(d){
   diagDescription.textContent = d.description || '—';
   diagTreatment.textContent = d.treatment || '—';
   diagTreatment.className = 'diag-treatment ' + (d.tip_class || '');
+  setReportNote({ reported: !!d.reported_to_municipality, neighborhoodName: d.neighborhood_name, reviewed: false });
   showDiagnosisContent();
   diagResult.scrollIntoView({ behavior:'smooth', block:'nearest' });
 
-  /* كل تشخيص جديد يبدأ محادثة جديدة، ويُحفظ في Firestore عبر الخادم
-     (الخادم يرجّع session_id إذا كان الفحص فعليًا عبر الذكاء الاصطناعي) */
+  /* كل تشخيص جديد يبدأ محادثة جديدة، ويُحفظ في Firestore عبر الخادم */
   lastDiagnosis = d;
   currentSessionId = d.session_id || null;
   chatHistory = [];
@@ -257,7 +272,7 @@ function renderDiagnosis(d){
   if(currentSessionId) loadChatSessions();
 }
 
-/* ============ محادثات سابقة محفوظة (Firestore عبر /farmer/chat-sessions) ============ */
+/* ============ محادثات/بلاغات سابقة محفوظة (Firestore عبر /farmer/chat-sessions) ============ */
 async function loadChatSessions(){
   try{
     const res = await fetch({{ url_for('farmer.chat_sessions')|tojson }});
@@ -273,6 +288,7 @@ function renderChatSessionsList(sessions){
   }
   chatSessionsListEl.innerHTML = sessions.map(s => `
     <button type="button" class="chat-session-item ${s.id === currentSessionId ? 'active' : ''}" data-session-id="${s.id}">
+      ${s.report_status ? `<span class="report-dot ${s.report_status === 'reviewed' ? 'reviewed' : ''}" title="بلاغ للبلدية"></span>` : ''}
       <span>${s.icon}</span><span>${s.title}</span>
     </button>
   `).join('');
@@ -287,7 +303,7 @@ chatSessionsListEl.addEventListener('click', async (e) => {
 async function openChatSession(sessionId){
   const res = await fetch({{ url_for('farmer.chat_session_detail', session_id='__ID__')|tojson }}.replace('__ID__', sessionId));
   if(!res.ok) return;
-  const { diagnosis, messages } = await res.json();
+  const { diagnosis, messages, report_status, neighborhood_name } = await res.json();
 
   diagIcon.textContent = diagnosis.icon;
   diagTitle.textContent = diagnosis.title;
@@ -295,6 +311,7 @@ async function openChatSession(sessionId){
   diagDescription.textContent = diagnosis.description || '—';
   diagTreatment.textContent = diagnosis.treatment || '—';
   diagTreatment.className = 'diag-treatment ' + (diagnosis.tip_class || '');
+  setReportNote({ reported: !!report_status, neighborhoodName: neighborhood_name, reviewed: report_status === 'reviewed' });
   showDiagnosisContent();
 
   lastDiagnosis = diagnosis;
@@ -355,6 +372,7 @@ loadChatSessions();
 
 initCameraFeature({
   analyzeUrl: {{ url_for('farmer.diagnose_crop')|tojson }},
+  extra: coordsPayload,
   onFallback: () => { manualRow.hidden = false; },
   onProgress: () => {
     captureProgress.hidden = false;
@@ -373,6 +391,7 @@ document.getElementById('uploadBtn').addEventListener('click', () => {
 initFileUpload({
   inputId: 'fileInput',
   analyzeUrl: {{ url_for('farmer.diagnose_crop')|tojson }},
+  extra: coordsPayload,
   onStart: () => {
     captureProgress.hidden = false;
     captureProgress.textContent = '📁 جاري تحليل الصورة المرفوعة بالذكاء الاصطناعي...';
@@ -389,53 +408,9 @@ manualRow.addEventListener('click', async (e) => {
   const res = await fetch({{ url_for('farmer.diagnose_crop')|tojson }}, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ sample: btn.dataset.sample }),
+    body: JSON.stringify({ sample: btn.dataset.sample, ...coordsPayload() }),
   });
   renderDiagnosis(await res.json());
-});
-
-/* ============ التنبيهات الاستباقية: الترتيب وحساب المسافة في Python ============ */
-const severityLabel = { high:'حرجة', mid:'متوسطة', low:'منخفضة' };
-
-function renderAlerts(alerts, located){
-  const list = document.getElementById('alertsList');
-  list.innerHTML = alerts.map(o => `
-    <div class="alert-item severity-${o.severity}">
-      <span class="alert-icon">${o.icon}</span>
-      <div>
-        <div class="alert-title">تنبيه: تم رصد ${o.name} — خطورة ${severityLabel[o.severity]}</div>
-        <div class="alert-dist">📍 على بعد ~${o.dist.toFixed(1)} كم من ${located ? 'موقعك الحالي' : 'مزرعتك (تقريبي)'}</div>
-        <div class="alert-tip">${o.tip}</div>
-      </div>
-    </div>
-  `).join('');
-}
-
-document.getElementById('locateBtn').addEventListener('click', () => {
-  const status = document.getElementById('locateStatus');
-  if(!navigator.geolocation){
-    status.textContent = 'المتصفح لا يدعم تحديد الموقع، استمرينا بالمسافات التقريبية';
-    return;
-  }
-  status.textContent = 'جاري تحديد موقعك...';
-  navigator.geolocation.getCurrentPosition(
-    async (pos) => {
-      const res = await fetch({{ url_for('farmer.pest_alerts')|tojson }}, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ lat: pos.coords.latitude, lon: pos.coords.longitude }),
-      });
-      const { alerts, located } = await res.json();
-      renderAlerts(alerts, located);
-      status.textContent = 'تم حساب المسافات الفعلية من موقعك ✅';
-    },
-    () => { status.textContent = 'ما قدرنا نوصل لموقعك، استمرينا بالمسافات التقريبية'; }
-  );
-});
-
-const pushToggle = document.getElementById('pushToggle');
-pushToggle.addEventListener('change', () => {
-  showToast(pushToggle.checked ? '✅ تم تفعيل التنبيهات الفورية' : 'تم إيقاف التنبيهات الفورية');
 });
 </script>
 {% endblock %}

@@ -13,11 +13,13 @@
     <span class="welcome-text">{% if user %}مرحبًا، <strong>{{ user.name }}</strong>{% else %}مرحبًا بك 🌾{% endif %}</span>
   </div>
   {% if user %}
-  <form class="logout-form" method="post" action="{{ url_for('index.logout') }}">
+  <form class="logout-form" method="post" action="{{ url_for('farmer.auth_logout') if user.role == 'farmer' else url_for('index.logout') }}">
     <button class="back-link" type="submit">تسجيل خروج</button>
   </form>
   {% else %}
-  <a class="back-link" href="{{ url_for('index.role_screen') }}">لوحة البلدية</a>
+  <a class="back-link" href="{{ url_for('farmer.login_screen') if request.blueprint == 'farmer' else url_for('index.role_screen') }}">
+    {{ 'تسجيل الدخول' if request.blueprint == 'farmer' else 'لوحة البلدية' }}
+  </a>
   {% endif %}
 </header>
 
