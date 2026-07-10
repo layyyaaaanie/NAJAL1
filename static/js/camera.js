@@ -34,7 +34,7 @@ function loadImageFile(file, canvas, maxDim = 800) {
   });
 }
 
-function initFileUpload({ inputId, analyzeUrl, onResult, onStart = null, extra = null }) {
+function initFileUpload({ inputId, analyzeUrl, onResult, onStart = null }) {
   const canvas = document.getElementById('canvas');
   const input = document.getElementById(inputId);
   if (!input) return;
@@ -49,7 +49,7 @@ function initFileUpload({ inputId, analyzeUrl, onResult, onStart = null, extra =
       const res = await fetch(analyzeUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ image: dataUrl, ...(extra ? extra() : {}) }),
+        body: JSON.stringify({ image: dataUrl }),
       });
       const data = await res.json();
       onResult(data);
@@ -62,7 +62,7 @@ function initFileUpload({ inputId, analyzeUrl, onResult, onStart = null, extra =
 
 /* Starts the camera and auto-captures/analyzes shortly after the stream
    is ready — no separate "capture" click needed. */
-function initCameraFeature({ analyzeUrl, onFallback, onResult, onProgress = null, autoCaptureDelayMs = 1200, extra = null }) {
+function initCameraFeature({ analyzeUrl, onFallback, onResult, onProgress = null, autoCaptureDelayMs = 1200 }) {
   const video = document.getElementById('video');
   const canvas = document.getElementById('canvas');
   const startCam = document.getElementById('startCam');
@@ -75,7 +75,7 @@ function initCameraFeature({ analyzeUrl, onFallback, onResult, onProgress = null
 
     try {
       if (onProgress) onProgress();
-      const payload = { image: captureImage(video, canvas), ...(extra ? extra() : {}) };
+      const payload = { image: captureImage(video, canvas) };
 
       if (currentStream) { currentStream.getTracks().forEach(t => t.stop()); }
       video.hidden = true;

@@ -150,6 +150,7 @@
               <p class="diag-treatment" id="diagTreatment">—</p>
             </div>
             <p class="diag-report-note" id="diagReportNote" hidden></p>
+            <button type="button" class="btn-accent btn-accent--olive" id="reportBtn" hidden>🚩 أبلغ بلدية بريدة عن هذي المشكلة</button>
             <p class="diag-disclaimer">فحص أولي فقط، لا يغني عن استشارة مختص.</p>
           </div>
 
@@ -202,18 +203,6 @@ document.getElementById('continueGuestBtn')?.addEventListener('click', async () 
   finally{ chooserOverlay.remove(); }
 });
 
-/* ============ محاولة صامتة لجلب الموقع، تُرفق مع أي فحص عشان تتحول
-   المشاكل المكتشفة إلى بلاغ حقيقي للبلدية على الحي الأقرب ============ */
-let lastCoords = null;
-if(navigator.geolocation){
-  navigator.geolocation.getCurrentPosition(
-    (pos) => { lastCoords = { lat: pos.coords.latitude, lon: pos.coords.longitude }; },
-    () => { /* تجاهل — البلاغ ببساطة ما يترفق بموقع */ },
-    { timeout: 6000 }
-  );
-}
-function coordsPayload(){ return lastCoords ? { lat: lastCoords.lat, lon: lastCoords.lon } : {}; }
-
 /* ============ فحص المحصول: كل التصنيف يُنفَّذ في Python عبر /farmer/diagnose-crop ============ */
 const manualRow = document.getElementById('manualRow');
 const captureProgress = document.getElementById('captureProgress');
@@ -226,6 +215,7 @@ const diagConfidence = document.getElementById('diagConfidence');
 const diagDescription = document.getElementById('diagDescription');
 const diagTreatment = document.getElementById('diagTreatment');
 const diagReportNote = document.getElementById('diagReportNote');
+const reportBtn = document.getElementById('reportBtn');
 const chatInputEl = document.getElementById('chatInput');
 
 let lastDiagnosis = null;
@@ -253,6 +243,60 @@ function setReportNote({ reported, neighborhoodName, reviewed }){
     : `📍 تم إرسال هذا البلاغ لبلدية بريدة (${place}) — بانتظار المراجعة`;
 }
 
+/* ============ زر "أبلغ البلدية": الوحيد اللي يحول التشخيص إلى بلاغ فعلي،
+   ما يصير أي إرسال تلقائي بدون ضغط المزارع على الزر ============ */
+function updateReportUI({ canReport, reportStatus, neighborhoodName }){
+  if(reportStatus){
+    reportBtn.hidden = true;
+    setReportNote({ reported: true, neighborhoodName, reviewed: reportStatus === 'reviewed' });
+  } else if(canReport){
+    reportBtn.hidden = false;
+    reportBtn.disabled = false;
+    reportBtn.textContent = '🚩 أبلغ بلدية بريدة عن هذي المشكلة';
+    setReportNote({ reported: false });
+  } else {
+    reportBtn.hidden = true;
+    setReportNote({ reported: false });
+  }
+}
+
+reportBtn.addEventListener('click', () => {
+  if(!currentSessionId) return;
+  reportBtn.disabled = true;
+  reportBtn.textContent = 'جاري تحديد موقعك...';
+
+  const sendReport = async (coords) => {
+    try{
+      const res = await fetch({{ url_for('farmer.submit_report')|tojson }}, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ session_id: currentSessionId, ...coords }),
+      });
+      const data = await res.json();
+      if(!res.ok || !data.reported) throw new Error('failed');
+      updateReportUI({ canReport: false, reportStatus: 'submitted', neighborhoodName: data.neighborhood_name });
+      showToast('✅ تم إرسال بلاغك لبلدية بريدة');
+      loadChatSessions();
+    }catch(err){
+      showToast('تعذّر إرسال البلاغ، حاول مرة أخرى');
+      reportBtn.disabled = false;
+      reportBtn.textContent = '🚩 أبلغ بلدية بريدة عن هذي المشكلة';
+    }
+  };
+
+  if(!navigator.geolocation){
+    sendReport({});
+    return;
+  }
+  navigator.geolocation.getCurrentPosition(
+    (pos) => sendReport({ lat: pos.coords.latitude, lon: pos.coords.longitude }),
+    () => {
+      showToast('ما قدرنا نوصل لموقعك — بنرسل البلاغ بدون تحديد الحي');
+      sendReport({});
+    }
+  );
+});
+
 function renderDiagnosis(d){
   diagIcon.textContent = d.icon;
   diagTitle.textContent = d.title;
@@ -260,7 +304,6 @@ function renderDiagnosis(d){
   diagDescription.textContent = d.description || '—';
   diagTreatment.textContent = d.treatment || '—';
   diagTreatment.className = 'diag-treatment ' + (d.tip_class || '');
-  setReportNote({ reported: !!d.reported_to_municipality, neighborhoodName: d.neighborhood_name, reviewed: false });
   showDiagnosisContent();
   diagResult.scrollIntoView({ behavior:'smooth', block:'nearest' });
 
@@ -269,6 +312,7 @@ function renderDiagnosis(d){
   currentSessionId = d.session_id || null;
   chatHistory = [];
   chatMessagesEl.innerHTML = '';
+  updateReportUI({ canReport: !!d.can_report, reportStatus: null, neighborhoodName: null });
   if(currentSessionId) loadChatSessions();
 }
 
@@ -303,7 +347,7 @@ chatSessionsListEl.addEventListener('click', async (e) => {
 async function openChatSession(sessionId){
   const res = await fetch({{ url_for('farmer.chat_session_detail', session_id='__ID__')|tojson }}.replace('__ID__', sessionId));
   if(!res.ok) return;
-  const { diagnosis, messages, report_status, neighborhood_name } = await res.json();
+  const { diagnosis, messages, report_status, neighborhood_name, can_report } = await res.json();
 
   diagIcon.textContent = diagnosis.icon;
   diagTitle.textContent = diagnosis.title;
@@ -311,7 +355,7 @@ async function openChatSession(sessionId){
   diagDescription.textContent = diagnosis.description || '—';
   diagTreatment.textContent = diagnosis.treatment || '—';
   diagTreatment.className = 'diag-treatment ' + (diagnosis.tip_class || '');
-  setReportNote({ reported: !!report_status, neighborhoodName: neighborhood_name, reviewed: report_status === 'reviewed' });
+  updateReportUI({ canReport: !!can_report, reportStatus: report_status, neighborhoodName: neighborhood_name });
   showDiagnosisContent();
 
   lastDiagnosis = diagnosis;
@@ -372,7 +416,6 @@ loadChatSessions();
 
 initCameraFeature({
   analyzeUrl: {{ url_for('farmer.diagnose_crop')|tojson }},
-  extra: coordsPayload,
   onFallback: () => { manualRow.hidden = false; },
   onProgress: () => {
     captureProgress.hidden = false;
@@ -391,7 +434,6 @@ document.getElementById('uploadBtn').addEventListener('click', () => {
 initFileUpload({
   inputId: 'fileInput',
   analyzeUrl: {{ url_for('farmer.diagnose_crop')|tojson }},
-  extra: coordsPayload,
   onStart: () => {
     captureProgress.hidden = false;
     captureProgress.textContent = '📁 جاري تحليل الصورة المرفوعة بالذكاء الاصطناعي...';
@@ -408,7 +450,7 @@ manualRow.addEventListener('click', async (e) => {
   const res = await fetch({{ url_for('farmer.diagnose_crop')|tojson }}, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ sample: btn.dataset.sample, ...coordsPayload() }),
+    body: JSON.stringify({ sample: btn.dataset.sample }),
   });
   renderDiagnosis(await res.json());
 });

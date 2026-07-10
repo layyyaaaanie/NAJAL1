@@ -53,42 +53,28 @@ def _decode_data_url(data_url):
         return None
 
 
-# ============ جلسات الفحص/المحادثة، وتتحول إلى بلاغ للبلدية عند وجود مشكلة وموقع ============
+# ============ جلسات الفحص/المحادثة. البلاغ للبلدية يصير فقط لما المزارع
+# يضغط "أبلغ البلدية" صراحة — ما يصير تلقائي عند التشخيص ============
 
 def _should_report(diagnosis):
     return diagnosis.get("status") != "not_plant" and diagnosis.get("tip_class") != "ok"
 
 
-def _create_chat_session(uid, farmer_name, diagnosis, report=None):
-    doc = {
+def _create_chat_session(uid, diagnosis):
+    ref = db().collection(CHAT_SESSIONS_COLLECTION).document()
+    ref.set({
         "uid": uid,
         "diagnosis": diagnosis,
         "messages": [],
         "createdAt": admin_firestore.SERVER_TIMESTAMP,
-    }
-    if report is not None:
-        doc.update(report)
-        doc["farmer_name"] = farmer_name
-        doc["report_status"] = "submitted"
-    ref = db().collection(CHAT_SESSIONS_COLLECTION).document()
-    ref.set(doc)
+    })
     return ref.id
 
 
-def _finalize_diagnosis(result, lat, lon):
-    uid, farmer_name = _current_uid_and_name()
-    report = None
-    if _should_report(result) and lat is not None and lon is not None:
-        neighborhood = nearest_neighborhood(lat, lon)
-        report = {
-            "location": {"lat": lat, "lon": lon},
-            "neighborhood_id": neighborhood["id"] if neighborhood else None,
-            "neighborhood_name": neighborhood["name"] if neighborhood else None,
-        }
-    result["session_id"] = _create_chat_session(uid, farmer_name, result, report)
-    if report is not None:
-        result["reported_to_municipality"] = True
-        result["neighborhood_name"] = report["neighborhood_name"]
+def _finalize_diagnosis(result):
+    uid, _ = _current_uid_and_name()
+    result["session_id"] = _create_chat_session(uid, result)
+    result["can_report"] = _should_report(result)
     return result
 
 
@@ -132,11 +118,13 @@ def _get_chat_session(uid, session_id):
     data = snap.to_dict()
     if data.get("uid") != uid:
         return None
+    diagnosis = data.get("diagnosis")
     return {
-        "diagnosis": data.get("diagnosis"),
+        "diagnosis": diagnosis,
         "messages": data.get("messages", []),
         "report_status": data.get("report_status"),
         "neighborhood_name": data.get("neighborhood_name"),
+        "can_report": _should_report(diagnosis) if diagnosis else False,
     }
 
 
@@ -151,14 +139,12 @@ def dashboard():
 @bp.route("/diagnose-crop", methods=["POST"])
 def diagnose_crop():
     body = request.get_json(silent=True, force=True) or {}
-    lat = body.get("lat")
-    lon = body.get("lon")
 
     if "sample" in body:
         result = diagnose_preset(body["sample"])
         if result is None:
             return jsonify({"error": "invalid_sample"}), 400
-        return jsonify(_finalize_diagnosis(result, lat, lon))
+        return jsonify(_finalize_diagnosis(result))
 
     if "image" in body:
         image_bytes = _decode_data_url(body["image"])
@@ -170,13 +156,51 @@ def diagnose_crop():
             result = diagnose_photo(image_bytes)
         except VisionError:
             return jsonify(UNAVAILABLE_RESULT)
-        return jsonify(_finalize_diagnosis(result, lat, lon))
+        return jsonify(_finalize_diagnosis(result))
 
     frames = body.get("frames") or []
     if not frames:
         return jsonify({"error": "no_frames"}), 400
     ratios = average_frames(frames)
-    return jsonify(_finalize_diagnosis(diagnose(ratios), lat, lon))
+    return jsonify(_finalize_diagnosis(diagnose(ratios)))
+
+
+@bp.route("/report", methods=["POST"])
+def submit_report():
+    """Turns an existing diagnosis session into a municipality-visible
+    report — only called when the farmer explicitly asks to report it,
+    never automatically at diagnosis time."""
+    body = request.get_json(silent=True, force=True) or {}
+    session_id = body.get("session_id")
+    lat = body.get("lat")
+    lon = body.get("lon")
+    if not isinstance(session_id, str):
+        return jsonify({"error": "invalid_session"}), 400
+
+    uid, farmer_name = _current_uid_and_name()
+    ref = db().collection(CHAT_SESSIONS_COLLECTION).document(session_id)
+    snap = ref.get()
+    if not snap.exists or snap.to_dict().get("uid") != uid:
+        return jsonify({"error": "not_found"}), 404
+
+    data = snap.to_dict()
+    if data.get("report_status"):
+        return jsonify({"error": "already_reported"}), 400
+    if not _should_report(data.get("diagnosis") or {}):
+        return jsonify({"error": "not_reportable"}), 400
+
+    neighborhood = nearest_neighborhood(lat, lon) if lat is not None and lon is not None else None
+    update = {
+        "farmer_name": farmer_name,
+        "report_status": "submitted",
+        "neighborhood_id": neighborhood["id"] if neighborhood else None,
+        "neighborhood_name": neighborhood["name"] if neighborhood else None,
+    }
+    if lat is not None and lon is not None:
+        update["location"] = {"lat": lat, "lon": lon}
+    ref.update(update)
+
+    return jsonify({"reported": True, "neighborhood_name": update["neighborhood_name"]})
 
 
 @bp.route("/chat-sessions")
